@@ -27,14 +27,12 @@ export default function Timeline() {
               {items.map((e) => (
                 <li key={e.id} className="timeline-item">
                   <div className="timeline-dot" aria-hidden="true" />
-                  <div className="timeline-card">
-                    <span className="timeline-date">
-                      {formatDate(e.startDate)} — {formatDate(e.endDate)}
-                    </span>
-                    <h4>{e.title}</h4>
-                    <p className="timeline-org">{e.organization}</p>
-                    <p>{e.description}</p>
-                  </div>
+                  <span className="timeline-date">
+                    {formatDate(e.startDate)} - {formatDate(e.endDate)}
+                  </span>
+                  <h4>{e.title}</h4>
+                  <p className="timeline-org">{e.organization}</p>
+                  <p>{e.description}</p>
                 </li>
               ))}
             </ol>

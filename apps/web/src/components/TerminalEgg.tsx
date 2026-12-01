@@ -4,18 +4,16 @@ import { useContent } from "../i18n/ContentContext";
 import { api, type ProjectSummaryDto } from "../api/client";
 
 /**
- * Small interactive fake terminal (easter egg). Optional and discoverable:
- * every command has an equivalent real page, so it is never the only path to content.
+ * Small interactive fake terminal (easter egg), opened from the footer hint.
+ * Optional and discoverable: every command has an equivalent real page, so
+ * it is never the only path to content.
  */
-export default function TerminalEgg() {
+export default function TerminalEgg({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useContent();
   const term = t<Record<string, string>>("terminal");
-  const nav = t<Record<string, string>>("nav");
-  const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<string[]>([]);
   const [projects, setProjects] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -29,14 +27,13 @@ export default function TerminalEgg() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
+      if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, onClose]);
+
+  if (!open) return null;
 
   const run = (raw: string) => {
     const ctx: TerminalContext = {
@@ -48,52 +45,40 @@ export default function TerminalEgg() {
       cleared: term.cleared ?? "",
     };
     const out = runTerminalCommand(raw, ctx);
-    setLines((prev) => (out[0] === ctx.cleared ? [] : [...prev, `"$ ${raw}`, ...out]));
+    setLines((prev) => (out[0] === ctx.cleared ? [] : [...prev, `$ ${raw}`, ...out]));
   };
 
   return (
-    <>
-      <button ref={triggerRef} className="terminal-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        {">_"} {nav.openTerminal}
-      </button>
-      {open && (
-        <div
-          ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Terminal"
-          className="terminal-dialog"
-        >
-          <div className="terminal-lines" aria-live="polite">
-            {lines.map((l, i) => (
-              <div key={i} className="terminal-line">
-                {l}
-              </div>
-            ))}
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Terminal"
+      className="terminal-dialog"
+    >
+      <div className="terminal-lines" aria-live="polite">
+        {lines.map((l, i) => (
+          <div key={i} className="terminal-line">
+            {l}
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const input = inputRef.current;
-              if (!input) return;
-              run(input.value);
-              input.value = "";
-            }}
-          >
-            <label className="visually-hidden" htmlFor="terminal-input">
-              Terminal command
-            </label>
-            <span aria-hidden="true">{term.prompt ?? "$"}</span>
-            <input
-              id="terminal-input"
-              ref={inputRef}
-              type="text"
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </form>
-        </div>
-      )}
-    </>
+        ))}
+      </div>
+      <form
+        className="terminal-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const input = inputRef.current;
+          if (!input) return;
+          run(input.value);
+          input.value = "";
+        }}
+      >
+        <label className="visually-hidden" htmlFor="terminal-input">
+          Terminal command
+        </label>
+        <span aria-hidden="true">$</span>
+        <input id="terminal-input" ref={inputRef} type="text" autoComplete="off" spellCheck={false} />
+      </form>
+    </div>
   );
 }

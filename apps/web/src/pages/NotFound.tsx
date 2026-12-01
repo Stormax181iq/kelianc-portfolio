@@ -5,12 +5,17 @@ export default function NotFound() {
   const { locale, t } = useContent();
   const errors = t<Record<string, string>>("errors");
   return (
-    <div className="page narrow">
-      <h1>{errors.notFoundTitle}</h1>
-      <p>{errors.notFoundText}</p>
-      <p>
-        <Link to={`/${locale}/`}>← {errors.backHome}</Link>
-      </p>
+    <div className="page">
+      <div className="wrap prose">
+        <p className="kicker">404</p>
+        <h1>{errors.notFoundTitle}</h1>
+        <p>{errors.notFoundText}</p>
+        <p>
+          <Link className="back-link" to={`/${locale}/`}>
+            ← {errors.backHome}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

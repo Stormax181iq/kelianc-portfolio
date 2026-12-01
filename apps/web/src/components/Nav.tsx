@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useContent } from "../i18n/ContentContext";
 import { useTheme } from "../theme/ThemeContext";
 import { swapLocaleInPath } from "../i18n/localePath";
@@ -26,18 +27,19 @@ export default function Nav() {
     <header className="site-nav">
       <div className="nav-inner">
         <Link to={`/${locale}/`} className="brand" onClick={() => setOpen(false)}>
-          Kélian Chalier
+          Kélian<em>.</em>Chalier
         </Link>
         <button
-          className="menu-button"
+          className="icon-button menu-button"
           aria-expanded={open}
           aria-controls="nav-links"
+          aria-label={open ? nav.closeMenu : nav.openMenu}
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? nav.closeMenu : nav.openMenu}
+          <FontAwesomeIcon icon={open ? "xmark" : "bars"} />
         </button>
-        <nav id="nav-links" className={open ? "open" : ""} aria-label="Main">
-          <ul>
+        <nav aria-label="Main">
+          <ul id="nav-links" className={`nav-links${open ? " open" : ""}`}>
             {links.map(([label, path]) => (
               <li key={path}>
                 <NavLink
@@ -51,15 +53,15 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <div className="nav-actions">
-            <Link className="chip" to={swapLocaleInPath(location.pathname, otherLocale)} lang={otherLocale}>
-              {nav.switchLanguage}
-            </Link>
-            <button className="chip" onClick={toggle} aria-label={nav.toggleTheme}>
-              {theme === "light" ? "◐" : "☾"}
-            </button>
-          </div>
         </nav>
+        <div className="nav-actions">
+          <Link className="lang-toggle" to={swapLocaleInPath(location.pathname, otherLocale)} lang={otherLocale}>
+            {otherLocale.toUpperCase()}
+          </Link>
+          <button className="icon-button" onClick={toggle} aria-label={nav.toggleTheme}>
+            <FontAwesomeIcon icon={theme === "light" ? "moon" : "sun"} />
+          </button>
+        </div>
       </div>
     </header>
   );
