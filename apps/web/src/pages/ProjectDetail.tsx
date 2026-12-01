@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useContent } from "../i18n/ContentContext";
 import { api, type ProjectDetailDto } from "../api/client";
 
@@ -20,76 +21,97 @@ export default function ProjectDetail() {
 
   if (missing) {
     return (
-      <div className="page narrow">
-        <h1>{page.notFound}</h1>
-        <p>
-          <Link to={`/${locale}/projects`}>← {page.backToProjects}</Link>
-        </p>
+      <div className="page">
+        <div className="wrap prose">
+          <h1>{page.notFound}</h1>
+          <p>
+            <Link className="back-link" to={`/${locale}/projects`}>
+              ← {page.backToProjects}
+            </Link>
+          </p>
+        </div>
       </div>
     );
   }
-  if (!project) return <div className="page narrow">…</div>;
+  if (!project) return <div className="wrap loading-block">…</div>;
+
+  const catLabel =
+    page[`filter${project.category.charAt(0).toUpperCase()}${project.category.slice(1)}`] ?? project.category;
 
   return (
-    <div className="page narrow">
-      <p>
-        <Link to={`/${locale}/projects`}>← {page.backToProjects}</Link>
-      </p>
-      <span className={`badge badge-${project.category}`}>{project.category}</span>
-      <h1>{project.title}</h1>
-      <p className="lead">{project.summary}</p>
-      <ul className="tech-chips">
-        {project.tech.map((tech) => (
-          <li key={tech} className="chip">
-            {tech}
-          </li>
-        ))}
-      </ul>
-      <div className="project-links">
-        {project.repoUrl && (
-          <a className="button button-ghost" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-            {page.viewRepo}
-          </a>
-        )}
-        {project.demoUrl && (
-          <a className="button button-ghost" href={project.demoUrl} target="_blank" rel="noopener noreferrer">
-            {page.viewDemo}
-          </a>
-        )}
-      </div>
-
-      <h2>{page.contextTitle}</h2>
-      <p>{project.context}</p>
-      <h2>{page.methodsTitle}</h2>
-      <p>{project.methods}</p>
-      <h2>{page.resultsTitle}</h2>
-      <p>{project.results}</p>
-      <h2>{page.skillsTitle}</h2>
-      <ul className="skill-list">
-        {project.skills.map((s) => (
-          <li key={s} className="skill-item">
-            <span className="skill-name">{s}</span>
-          </li>
-        ))}
-      </ul>
-      {project.contribution && (
-        <>
-          <h2>{page.contributionTitle}</h2>
-          <p>{project.contribution}</p>
-        </>
-      )}
-      {project.trace && (
-        <>
-          <h2>{page.traceTitle}</h2>
-          {project.trace.mediaPath && (
-            <figure>
-              <img src={project.trace.mediaPath} alt={project.trace.caption} loading="lazy" />
-              <figcaption>{project.trace.caption}</figcaption>
-            </figure>
+    <div className="page">
+      <div className="wrap">
+        <p>
+          <Link className="back-link" to={`/${locale}/projects`}>
+            ← {page.backToProjects}
+          </Link>
+        </p>
+        <header className="detail-head">
+          <p className="kicker">{catLabel}</p>
+          <h1>{project.title}</h1>
+          <p className="lead">{project.summary}</p>
+        </header>
+        <div className="detail-meta">
+          <div className="block">
+            <p className="label">{page.techLabel ?? "Stack"}</p>
+            <p className="value">{project.tech.join(" · ")}</p>
+          </div>
+          {project.repoUrl && (
+            <div className="block">
+              <p className="label">{page.viewRepo}</p>
+              <p className="value">
+                <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                  <FontAwesomeIcon icon="arrow-up-right-from-square" /> {project.repoUrl.replace(/^https?:\/\//, "")}
+                </a>
+              </p>
+            </div>
           )}
-          {!project.trace.mediaPath && <p className="muted">{project.trace.caption}</p>}
-        </>
-      )}
+          {project.demoUrl && (
+            <div className="block">
+              <p className="label">{page.viewDemo}</p>
+              <p className="value">
+                <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
+                  <FontAwesomeIcon icon="arrow-up-right-from-square" /> {project.demoUrl.replace(/^https?:\/\//, "")}
+                </a>
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="detail-body prose">
+          <h2>{page.contextTitle}</h2>
+          <p>{project.context}</p>
+          <h2>{page.methodsTitle}</h2>
+          <p>{project.methods}</p>
+          <h2>{page.resultsTitle}</h2>
+          <p>{project.results}</p>
+          <h2>{page.skillsTitle}</h2>
+          <ul className="skill-inline">
+            {project.skills.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+          {project.contribution && (
+            <>
+              <h2>{page.contributionTitle}</h2>
+              <p>{project.contribution}</p>
+            </>
+          )}
+          {project.trace && (
+            <>
+              <h2>{page.traceTitle}</h2>
+              {project.trace.mediaPath ? (
+                <figure className="trace">
+                  <img src={project.trace.mediaPath} alt={project.trace.caption} loading="lazy" />
+                  <figcaption>{project.trace.caption}</figcaption>
+                </figure>
+              ) : (
+                <p className="muted">{project.trace.caption}</p>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

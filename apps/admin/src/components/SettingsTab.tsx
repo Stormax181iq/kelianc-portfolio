@@ -34,10 +34,10 @@ export default function SettingsTab({ notify }: { notify: (m: string) => void })
         />{" "}
         Publish the Semester 4 learning portfolio page content
       </label>
-      <label>CV path (EN) — e.g. /files/cv-en.pdf
+      <label>CV path (EN), e.g. /files/cv-en.pdf
         <input value={(settings.cvEn as string) ?? ""} onChange={(e) => setSettings({ ...settings, cvEn: e.target.value })} />
       </label>
-      <label>CV path (FR) — e.g. /files/cv-fr.pdf
+      <label>CV path (FR), e.g. /files/cv-fr.pdf
         <input value={(settings.cvFr as string) ?? ""} onChange={(e) => setSettings({ ...settings, cvFr: e.target.value })} />
       </label>
       <button onClick={save}>Save settings</button>

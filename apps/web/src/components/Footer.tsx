@@ -1,27 +1,34 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useContent } from "../i18n/ContentContext";
 
-export default function Footer() {
+export default function Footer({ onOpenTerminal }: { onOpenTerminal?: () => void }) {
   const { t, settings } = useContent();
   const footer = t<Record<string, string>>("footer");
   const year = new Date().getFullYear();
   return (
     <footer className="site-footer">
-      <div className="footer-inner">
+      <div className="wrap footer-inner">
         <p>{footer.rights?.replace("{year}", String(year))}</p>
-        <p className="muted">{footer.madeWith}</p>
-        <div className="socials">
+        <div className="social-links">
           {settings && (
             <>
-              <a className="chip" href={settings.githubUrl} target="_blank" rel="noopener noreferrer">
-                GitHub
+              <a href={settings.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={footer.githubLabel ?? "GitHub"}>
+                <FontAwesomeIcon icon={["fab", "github"]} />
               </a>
-              <a className="chip" href={settings.linkedinUrl} target="_blank" rel="noopener noreferrer">
-                LinkedIn
+              <a href={settings.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label={footer.linkedinLabel ?? "LinkedIn"}>
+                <FontAwesomeIcon icon={["fab", "linkedin-in"]} />
               </a>
             </>
           )}
         </div>
-        <p className="muted terminal-hint">{footer.terminalHint}</p>
+        {footer.terminalHint && (
+          <p className="muted terminal-hint">
+            {footer.terminalHintPrefix}{" "}
+            <button type="button" onClick={onOpenTerminal}>
+              <FontAwesomeIcon icon="terminal" /> {footer.terminalHint}
+            </button>
+          </p>
+        )}
       </div>
     </footer>
   );

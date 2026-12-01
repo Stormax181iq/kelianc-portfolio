@@ -1,11 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import type { Locale } from "@kelianc/shared";
 import { LOCALES } from "@kelianc/shared";
-import { ContentProvider } from "../i18n/ContentContext";
+import { ContentProvider, useContent } from "../i18n/ContentContext";
 import { ThemeProvider } from "../theme/ThemeContext";
 import Nav from "./Nav";
-import { useContent } from "../i18n/ContentContext";
 import Footer from "./Footer";
 import TerminalEgg from "./TerminalEgg";
 
@@ -45,6 +44,7 @@ function SkipLink() {
 }
 
 export default function LocaleLayout({ locale }: { locale: Locale }) {
+  const [terminalOpen, setTerminalOpen] = useState(false);
   return (
     <ThemeProvider>
       <ContentProvider locale={locale}>
@@ -54,8 +54,8 @@ export default function LocaleLayout({ locale }: { locale: Locale }) {
         <main id="main">
           <Outlet />
         </main>
-        <Footer />
-        <TerminalEgg />
+        <Footer onOpenTerminal={() => setTerminalOpen(true)} />
+        <TerminalEgg open={terminalOpen} onClose={() => setTerminalOpen(false)} />
       </ContentProvider>
     </ThemeProvider>
   );

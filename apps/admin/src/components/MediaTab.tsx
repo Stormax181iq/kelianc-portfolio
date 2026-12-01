@@ -52,7 +52,7 @@ export default function MediaTab({ notify }: { notify: (m: string) => void }) {
       <ul className="media-list">
         {media.map((m) => (
           <li key={m.id}>
-            <code>{m.path}</code> — {m.filename} ({Math.round(m.size / 1024)} KB)
+            <code>{m.path}</code> - {m.filename} ({Math.round(m.size / 1024)} KB)
             <button
               className="danger"
               onClick={async () => {

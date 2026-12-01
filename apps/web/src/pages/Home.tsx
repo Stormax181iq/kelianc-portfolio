@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useContent } from "../i18n/ContentContext";
 import { api, type ProjectSummaryDto } from "../api/client";
 import type { GithubRepo } from "@kelianc/shared";
@@ -9,82 +10,109 @@ import LogoRibbon from "../components/LogoRibbon";
 import CvButton from "../components/CvButton";
 
 export default function Home() {
-  const { locale, t, settings } = useContent();
+  const { locale, t } = useContent();
   const hero = t<Record<string, string>>("home.hero");
   const sections = t<Record<string, string>>("home.sections");
+  const heroImage = t<{ src: string; alt: string; caption: string }>("home.heroImage");
   const [featured, setFeatured] = useState<ProjectSummaryDto[]>([]);
+  const [rest, setRest] = useState<ProjectSummaryDto[]>([]);
   const [repos, setRepos] = useState<GithubRepo[]>([]);
 
   useEffect(() => {
     api.projects(locale)
-      .then((r) => setFeatured(r.projects.filter((p) => p.featured).slice(0, 3)))
+      .then((r) => {
+        const sorted = [...r.projects].sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
+        const feat = sorted.filter((p) => p.featured).slice(0, 1);
+        setFeatured(feat);
+        setRest(sorted.filter((p) => !feat.includes(p)).slice(0, 5));
+      })
       .catch(() => {});
     api.githubRepos()
-      .then((r) => setRepos(r.repos.slice(0, 6)))
+      .then((r) => setRepos(r.repos.filter((repo) => repo.name !== "kelianc-portfolio").slice(0, 6)))
       .catch(() => {});
   }, [locale]);
 
   return (
-    <div className="page">
+    <div>
       <section className="hero">
-        <p className="hero-greeting">{hero.greeting}</p>
-        <h1>{hero.name}</h1>
-        <p className="hero-role">{hero.role}</p>
-        <p className="hero-pitch">{hero.pitch}</p>
-        <div className="hero-ctas">
-          <Link className="button button-primary" to={`/${locale}/projects`}>
-            {hero.ctaProjects}
-          </Link>
-          <Link className="button button-ghost" to={`/${locale}/contact`}>
-            {hero.ctaContact}
-          </Link>
-        </div>
-        <div className="hero-cv">
-          <CvButton />
+        <div className="wrap hero-grid">
+          <div>
+            <p className="kicker">{hero.kicker}</p>
+            <h1>{hero.name}</h1>
+            <p className="role">{hero.role}</p>
+            <p className="pitch">{hero.pitch}</p>
+            <div className="hero-ctas">
+              <Link className="text-cta" to={`/${locale}/projects`}>
+                {hero.ctaProjects} <FontAwesomeIcon icon="arrow-right" />
+              </Link>
+              <Link className="text-cta secondary" to={`/${locale}/contact`}>
+                {hero.ctaContact}
+              </Link>
+              <CvButton />
+            </div>
+          </div>
+          {heroImage?.src && (
+            <figure className="hero-photo">
+              <div className="photo">
+                <img src={heroImage.src} alt={heroImage.alt} loading="eager" />
+              </div>
+              <figcaption>{heroImage.caption}</figcaption>
+            </figure>
+          )}
         </div>
       </section>
 
-      <section className="section">
-        <h2 className="section-title">{sections.featuredTitle}</h2>
-        <p className="section-subtitle">{sections.featuredSubtitle}</p>
-        <div className="project-grid">
+      <section className="band" aria-label={sections.featuredTitle}>
+        <div className="wrap">
+          <div className="band-head">
+            <div>
+              <p className="kicker">{sections.featuredKicker}</p>
+              <h2>{sections.featuredTitle}</h2>
+            </div>
+            <Link className="text-cta" to={`/${locale}/projects`}>
+              {sections.viewAllProjects} <FontAwesomeIcon icon="arrow-right" />
+            </Link>
+          </div>
           {featured.map((p) => (
-            <ProjectCard key={p.slug} project={p} />
+            <ProjectCard key={p.slug} project={p} featured />
+          ))}
+          {rest.map((p, i) => (
+            <ProjectCard key={p.slug} project={p} index={i + 2} />
           ))}
         </div>
-        <p>
-          <Link className="read-more" to={`/${locale}/projects`}>
-            {sections.viewAllProjects} →
-          </Link>
-        </p>
       </section>
 
-      <SkillList />
+      <section className="section">
+        <div className="wrap">
+          <SkillList />
+        </div>
+      </section>
 
       <section className="section">
-        <h2 className="section-title">{sections.githubTitle}</h2>
-        <p className="section-subtitle">{sections.githubSubtitle}</p>
-        <ul className="repo-list">
-          {repos.map((r) => (
-            <li key={r.fullName}>
-              <a href={r.url} target="_blank" rel="noopener noreferrer">
-                <strong>{r.name}</strong>
-              </a>
-              {r.description && <span className="muted"> — {r.description}</span>}
-              <span className="repo-meta">
-                {r.language ? ` ${r.language}` : ""}
-                {r.stars > 0 ? ` ★ ${r.stars}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
-        {settings && (
-          <p>
-            <a className="read-more" href={settings.githubUrl} target="_blank" rel="noopener noreferrer">
-              @{settings.githubUsername} →
-            </a>
-          </p>
-        )}
+        <div className="wrap">
+          <div className="section-head">
+            <p className="kicker">{sections.githubKicker}</p>
+            <h2>{sections.githubTitle}</h2>
+            <p className="muted">{sections.githubSubtitle}</p>
+          </div>
+          <ul className="repo-list">
+            {repos.map((r) => (
+              <li key={r.fullName}>
+                <a href={r.url} target="_blank" rel="noopener noreferrer">
+                  <FontAwesomeIcon icon="code" aria-hidden="true" />
+                  <span className="repo-name">{r.name}</span>
+                  <span className="repo-meta">
+                    {r.language && <span>{r.language}</span>}
+                    <span>
+                      <FontAwesomeIcon icon="star" aria-hidden="true" /> {r.stars}
+                    </span>
+                    <FontAwesomeIcon icon="arrow-up-right-from-square" aria-hidden="true" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <LogoRibbon />

@@ -42,7 +42,7 @@ export default function TimelineTab({ notify }: { notify: (m: string) => void })
           {events.map((e) => (
             <li key={e.id}>
               <button className={form.id === e.id ? "key active" : "key"} onClick={() => setForm({ ...e })}>
-                {e.startDate} — {e.title.en}
+                {e.startDate} - {e.title.en}
               </button>
               <button
                 className="danger"

@@ -29,29 +29,27 @@ export default function Projects() {
 
   return (
     <div className="page">
-      <h1>{page.title}</h1>
-      <p className="lead">{page.subtitle}</p>
-      <div className="filters" role="group" aria-label="Filter projects">
-        {filters.map(([f, label]) => (
-          <button
-            key={f}
-            className={filter === f ? "chip active" : "chip"}
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {visible.length === 0 ? (
-        <p className="muted">{page.empty}</p>
-      ) : (
-        <div className="project-grid">
-          {visible.map((p) => (
-            <ProjectCard key={p.slug} project={p} />
+      <div className="wrap">
+        <p className="kicker">{page.kicker}</p>
+        <h1>{page.title}</h1>
+        <p className="lead">{page.subtitle}</p>
+        <div className="filters" role="group" aria-label={page.filterLabel ?? "Filter projects"}>
+          {filters.map(([f, label]) => (
+            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              {label}
+            </button>
           ))}
         </div>
-      )}
+        {visible.length === 0 ? (
+          <p className="muted">{page.empty}</p>
+        ) : (
+          <div>
+            {visible.map((p, i) => (
+              <ProjectCard key={p.slug} project={p} index={i + 1} featured={i === 0 && filter === "all" && p.featured} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

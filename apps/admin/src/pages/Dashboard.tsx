@@ -19,7 +19,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
   }, []);
 
   useEffect(() => {
-    document.title = "Admin — Kélian Chalier";
+    document.title = "Admin - Kélian Chalier";
   }, []);
 
   return (

@@ -6,7 +6,12 @@ import { ContentProvider } from "../i18n/ContentContext";
 
 // Minimal fetch stub: the provider fetches /api/content and /api/settings.
 const content = {
-  "projects.page": { readMore: "Read more", filterAcademic: "Academic" },
+  "projects.page": {
+    readMore: "Read more",
+    filterAcademic: "Academic",
+    filterPersonal: "Personal",
+    filterProfessional: "Professional",
+  },
 };
 globalThis.fetch = (async (url: string) => {
   if (url.startsWith("/api/content")) {
@@ -29,20 +34,34 @@ const project = {
 };
 
 describe("ProjectCard", () => {
-  it("renders title, summary, tech chips and a link to the detail page", async () => {
+  it("renders an editorial row linking to the detail page, with tech as plain text", async () => {
     render(
       <MemoryRouter initialEntries={["/en/projects"]}>
         <ContentProvider locale="en">
-          <ProjectCard project={project} />
+          <ProjectCard project={project} index={1} />
         </ContentProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByText("Parloir blog")).toBeInTheDocument();
-    expect(screen.getByText("A personal blog engine.")).toBeInTheDocument();
-    expect(screen.getByText("TypeScript")).toBeInTheDocument();
-    expect(screen.getByText("React")).toBeInTheDocument();
-    const link = screen.getAllByRole("link", { name: /Parloir blog|Read more/ })[0];
-    if (!link) throw new Error("project link not found");
+    const link = await screen.findByRole("link", { name: /Parloir blog/ });
     expect(link.getAttribute("href")).toBe("/en/projects/parloir-blog");
+    expect(screen.getByText("A personal blog engine.")).toBeInTheDocument();
+    // Tech stack is one plain text run, not chips.
+    expect(screen.getByText(/TypeScript · React/)).toBeInTheDocument();
+    expect(screen.queryByText("TypeScript", { exact: true })).not.toBeInTheDocument();
+    expect(screen.getByText("Personal")).toBeInTheDocument();
+  });
+
+  it("renders the featured variant with a photo when an image is set", async () => {
+    render(
+      <MemoryRouter initialEntries={["/en"]}>
+        <ContentProvider locale="en">
+          <ProjectCard project={{ ...project, image: "https://example.com/p.png" }} featured />
+        </ContentProvider>
+      </MemoryRouter>,
+    );
+    const link = await screen.findByRole("link", { name: /Parloir blog/ });
+    expect(link.className).toContain("project-feature");
+    const img = screen.getByRole("img", { name: "Parloir blog" });
+    expect(img.getAttribute("src")).toBe("https://example.com/p.png");
   });
 });
