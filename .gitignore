@@ -28,5 +28,8 @@ Thumbs.db
 # Runtime uploads (media served from the DB/uploads dir, not from git)
 /uploads/
 
+# CV PDFs are managed by Kélian outside git (never pushed to GitHub)
+apps/web/public/files/*.pdf
+
 # Docker
 pgdata/

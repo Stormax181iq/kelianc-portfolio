@@ -1,10 +1,15 @@
 # Public files
 
-Drop the redacted, public-safe CV PDFs here before publishing:
+Place the downloadable CV PDF here: `cv-fr.pdf` (French). An English version
+can be added later as `cv-en.pdf` and wired in the admin settings
+(`cvEn` / `cvFr`). The site settings currently point both locales at
+`/files/cv-fr.pdf`.
 
-- `cv-en.pdf` — English CV (linked when the visitor browses in English)
-- `cv-fr.pdf` — French CV (linked when the visitor browses in French)
+**These PDFs are gitignored and never pushed to GitHub** (see `.gitignore`).
+Kélian manages them directly: edit or replace `cv-fr.pdf` locally, and upload
+the file to the host's `files/` directory when deploying.
 
-Kélian reviews and approves both PDFs before they are published. They must
-follow the same privacy rule as the site: no email address, no phone number,
-no precise address, no birth date — professional links (GitHub, LinkedIn) only.
+Privacy decision recorded 2026-12-28: Kélian explicitly approved publishing
+the CV PDF as-is (it contains his phone, email and address) for the PPP
+portfolio. This overrides the earlier "redacted PDF only" rule; the contact
+page still never shows the email address as plain text.

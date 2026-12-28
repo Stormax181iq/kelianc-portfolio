@@ -1,31 +1,29 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useContent } from "../i18n/ContentContext";
-import { api } from "../api/client";
 
-type Status = "idle" | "sending" | "success" | "error";
+/**
+ * Contact by email only (no form). The address is assembled at runtime from
+ * parts and only enters the DOM after the visitor asks for it, so it never
+ * appears as plain text in the page source.
+ */
+const EMAIL_USER = "kelian.chalier";
+const EMAIL_DOMAIN = "etu.umontpellier.fr";
 
 export default function Contact() {
   const { t, settings } = useContent();
   const page = t<Record<string, string>>("contact.page");
-  const [status, setStatus] = useState<Status>("idle");
+  const [revealed, setRevealed] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    setStatus("sending");
+  const email = `${EMAIL_USER}@${EMAIL_DOMAIN}`;
+
+  const copy = async () => {
     try {
-      await api.contact({
-        name: data.get("name"),
-        email: data.get("email"),
-        message: data.get("message"),
-        website: data.get("website") ?? "", // honeypot
-      });
-      setStatus("success");
-      form.reset();
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
     } catch {
-      setStatus("error");
+      setCopied(false);
     }
   };
 
@@ -47,31 +45,22 @@ export default function Contact() {
             </div>
           )}
         </div>
-        <form className="contact-form" onSubmit={onSubmit}>
-          <label>
-            {page.nameLabel}
-            <input type="text" name="name" required minLength={2} maxLength={120} autoComplete="name" />
-          </label>
-          <label>
-            {page.emailLabel}
-            <input type="email" name="email" required maxLength={254} autoComplete="email" />
-          </label>
-          <label>
-            {page.messageLabel}
-            <textarea name="message" required minLength={10} maxLength={5000} rows={6} />
-          </label>
-          {/* Honeypot: hidden from humans, filled by bots. Never remove. */}
-          <label className="visually-hidden" aria-hidden="true">
-            Website
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-          </label>
-          <button className="btn" type="submit" disabled={status === "sending"}>
-            {status === "sending" ? page.sending : page.submit}
-          </button>
-          {status === "success" && <p className="form-success" role="status">{page.success}</p>}
-          {status === "error" && <p className="form-error" role="alert">{page.error}</p>}
-          <p className="muted">{page.note}</p>
-        </form>
+        <div className="email-card">
+          {!revealed ? (
+            <button type="button" className="btn" onClick={() => setRevealed(true)}>
+              <FontAwesomeIcon icon="envelope" /> {page.revealLabel}
+            </button>
+          ) : (
+            <>
+              <a className="email-value" href={`mailto:${email}`}>
+                {email}
+              </a>
+              <button type="button" className="text-cta secondary" onClick={copy}>
+                <FontAwesomeIcon icon="copy" /> {copied ? page.copiedLabel : page.copyLabel}
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

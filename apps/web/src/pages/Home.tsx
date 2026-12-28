@@ -5,15 +5,18 @@ import { useContent } from "../i18n/ContentContext";
 import { api, type ProjectSummaryDto } from "../api/client";
 import type { GithubRepo } from "@kelianc/shared";
 import ProjectCard from "../components/ProjectCard";
-import SkillList from "../components/SkillList";
+import CapabilityList from "../components/CapabilityList";
 import LogoRibbon from "../components/LogoRibbon";
 import CvButton from "../components/CvButton";
+import HeroArtwork from "../components/HeroArtwork";
+import StaffDivider from "../components/StaffDivider";
 
 export default function Home() {
   const { locale, t } = useContent();
   const hero = t<Record<string, string>>("home.hero");
   const sections = t<Record<string, string>>("home.sections");
-  const heroImage = t<{ src: string; alt: string; caption: string }>("home.heroImage");
+  const quiJeSuis = t<Record<string, string>>("home.quiJeSuis");
+  const heroCaption = t<unknown>("home.heroCaption");
   const [featured, setFeatured] = useState<ProjectSummaryDto[]>([]);
   const [rest, setRest] = useState<ProjectSummaryDto[]>([]);
   const [repos, setRepos] = useState<GithubRepo[]>([]);
@@ -24,7 +27,7 @@ export default function Home() {
         const sorted = [...r.projects].sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
         const feat = sorted.filter((p) => p.featured).slice(0, 1);
         setFeatured(feat);
-        setRest(sorted.filter((p) => !feat.includes(p)).slice(0, 5));
+        setRest(sorted.filter((p) => !feat.includes(p)).slice(0, 6));
       })
       .catch(() => {});
     api.githubRepos()
@@ -51,16 +54,32 @@ export default function Home() {
               <CvButton />
             </div>
           </div>
-          {heroImage?.src && (
-            <figure className="hero-photo">
-              <div className="photo">
-                <img src={heroImage.src} alt={heroImage.alt} loading="eager" />
-              </div>
-              <figcaption>{heroImage.caption}</figcaption>
-            </figure>
-          )}
+          <figure className="hero-photo">
+            <div className="hero-artwork-frame">
+              <HeroArtwork locale={locale} />
+            </div>
+            {typeof heroCaption === "string" && (
+              <figcaption className="haiku-caption">{heroCaption}</figcaption>
+            )}
+          </figure>
         </div>
       </section>
+
+      <StaffDivider />
+
+      <section className="section">
+        <div className="wrap prose">
+          <h2>{quiJeSuis.title}</h2>
+          <p className="lead">{quiJeSuis.text}</p>
+          <p>
+            <Link className="text-cta" to={`/${locale}/about`}>
+              {quiJeSuis.linkLabel} <FontAwesomeIcon icon="arrow-right" />
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <StaffDivider />
 
       <section className="band" aria-label={sections.featuredTitle}>
         <div className="wrap">
@@ -82,9 +101,11 @@ export default function Home() {
         </div>
       </section>
 
+      <StaffDivider />
+
       <section className="section">
         <div className="wrap">
-          <SkillList />
+          <CapabilityList />
         </div>
       </section>
 

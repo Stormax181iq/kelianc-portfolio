@@ -14,14 +14,11 @@ export default function About() {
     title: string;
     lead: string;
     paragraphs: string[];
-    pullQuote: string;
-    image?: { src: string; alt: string; caption: string };
     visionTitle: string;
     vision: string[];
     languagesTitle: string;
     languages: LanguageItem[];
     timelineTitle: string;
-    downloadCv: string;
   }>("about.page");
   return (
     <div className="page">
@@ -32,15 +29,6 @@ export default function About() {
         {page.paragraphs?.map((p, i) => (
           <p key={i}>{p}</p>
         ))}
-        {page.pullQuote && <blockquote className="pull-quote">{page.pullQuote}</blockquote>}
-        {page.image?.src && (
-          <figure className="about-photo">
-            <div className="photo">
-              <img src={page.image.src} alt={page.image.alt} loading="lazy" />
-            </div>
-            <figcaption>{page.image.caption}</figcaption>
-          </figure>
-        )}
         <h2>{page.visionTitle}</h2>
         {page.vision?.map((p, i) => (
           <p key={i}>{p}</p>

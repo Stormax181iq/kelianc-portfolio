@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import type { Locale } from "@kelianc/shared";
 import { LOCALES } from "@kelianc/shared";
@@ -6,7 +6,6 @@ import { ContentProvider, useContent } from "../i18n/ContentContext";
 import { ThemeProvider } from "../theme/ThemeContext";
 import Nav from "./Nav";
 import Footer from "./Footer";
-import TerminalEgg from "./TerminalEgg";
 
 /** Injects hreflang alternate links so /en/... and /fr/... reference each other (SEO). */
 function HreflangLinks({ locale }: { locale: Locale }) {
@@ -44,7 +43,6 @@ function SkipLink() {
 }
 
 export default function LocaleLayout({ locale }: { locale: Locale }) {
-  const [terminalOpen, setTerminalOpen] = useState(false);
   return (
     <ThemeProvider>
       <ContentProvider locale={locale}>
@@ -54,8 +52,7 @@ export default function LocaleLayout({ locale }: { locale: Locale }) {
         <main id="main">
           <Outlet />
         </main>
-        <Footer onOpenTerminal={() => setTerminalOpen(true)} />
-        <TerminalEgg open={terminalOpen} onClose={() => setTerminalOpen(false)} />
+        <Footer />
       </ContentProvider>
     </ThemeProvider>
   );

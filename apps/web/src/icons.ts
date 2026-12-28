@@ -5,12 +5,12 @@ import {
   faArrowUpRightFromSquare,
   faBars,
   faCode,
+  faCopy,
   faDownload,
   faEnvelope,
   faMoon,
   faStar,
   faSun,
-  faTerminal,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 
@@ -21,11 +21,11 @@ library.add(
   faArrowUpRightFromSquare,
   faBars,
   faCode,
+  faCopy,
   faDownload,
   faEnvelope,
   faMoon,
   faStar,
   faSun,
-  faTerminal,
   faXmark,
 );
