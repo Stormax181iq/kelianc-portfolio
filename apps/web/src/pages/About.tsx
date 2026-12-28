@@ -37,7 +37,7 @@ export default function About() {
           <CvButton />
         </div>
         <h2>{page.languagesTitle}</h2>
-        <div>
+        <div className="lang-list">
           {page.languages?.map((l) => (
             <div key={l.name} className="lang-row">
               <strong>{l.name}</strong>

@@ -39,9 +39,12 @@ const content = {
     featuredKicker: "Selected work", featuredTitle: "Featured", viewAllProjects: "All projects",
     skillsKicker: "Capabilities", skillsTitle: "What I can do", skillsSubtitle: "Sub",
     githubKicker: "Open source", githubTitle: "GitHub", githubSubtitle: "Sub",
-    ribbonTitle: "Places", cvDownload: "Download CV", cvUnavailable: "CV soon",
+    ribbonTitle: "Places", ribbonSubtitle: "Sub", cvDownload: "Download CV", cvUnavailable: "CV soon",
   },
-  "home.logos": ["PEL", "Decathlon"],
+  "home.logos": [
+    { name: "PEL", url: "https://pelhq.eu", logo: "/logos/pel.png" },
+    { name: "Decathlon", url: "https://www.decathlon.fr", logo: "/logos/decathlon.png" },
+  ],
   capabilities: [{ title: "Building complete applications", detail: "Detail" }],
   "projects.page": {
     kicker: "Projects", title: "Projects", subtitle: "Sub", filterLabel: "Filter",

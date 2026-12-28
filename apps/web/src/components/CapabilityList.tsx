@@ -7,7 +7,8 @@ interface Capability {
 
 /**
  * Capability statements backed by real projects, replacing the old
- * self-assessed technology level list.
+ * self-assessed technology level list. The left column stays sticky while
+ * the numbered rows scroll past it.
  */
 export default function CapabilityList() {
   const { t } = useContent();
@@ -20,15 +21,21 @@ export default function CapabilityList() {
         <p className="kicker">{sections.skillsKicker}</p>
         <h2>{sections.skillsTitle}</h2>
         <p className="muted">{sections.skillsSubtitle}</p>
+        <div className="sticky-rule" aria-hidden="true" />
       </div>
-      <ul className="capability-list">
-        {list.map((c) => (
+      <ol className="capability-list">
+        {list.map((c, i) => (
           <li key={c.title} className="capability-row">
-            <h3>{c.title}</h3>
-            <p>{c.detail}</p>
+            <span className="capability-idx" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <div>
+              <h3>{c.title}</h3>
+              <p>{c.detail}</p>
+            </div>
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
   );
 }

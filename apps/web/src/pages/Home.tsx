@@ -6,10 +6,9 @@ import { api, type ProjectSummaryDto } from "../api/client";
 import type { GithubRepo } from "@kelianc/shared";
 import ProjectCard from "../components/ProjectCard";
 import CapabilityList from "../components/CapabilityList";
-import LogoRibbon from "../components/LogoRibbon";
+import LogoCarousel from "../components/LogoCarousel";
 import CvButton from "../components/CvButton";
-import HeroArtwork from "../components/HeroArtwork";
-import StaffDivider from "../components/StaffDivider";
+import HeroCanvas from "../components/HeroCanvas";
 
 export default function Home() {
   const { locale, t } = useContent();
@@ -27,7 +26,8 @@ export default function Home() {
         const sorted = [...r.projects].sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
         const feat = sorted.filter((p) => p.featured).slice(0, 1);
         setFeatured(feat);
-        setRest(sorted.filter((p) => !feat.includes(p)).slice(0, 6));
+        // Four projects on the home page, the full list lives on /projects.
+        setRest(sorted.filter((p) => !feat.includes(p)).slice(0, 3));
       })
       .catch(() => {});
     api.githubRepos()
@@ -37,35 +37,26 @@ export default function Home() {
 
   return (
     <div>
-      <section className="hero">
-        <div className="wrap hero-grid">
-          <div>
-            <p className="kicker">{hero.kicker}</p>
-            <h1>{hero.name}</h1>
-            <p className="role">{hero.role}</p>
-            <p className="pitch">{hero.pitch}</p>
-            <div className="hero-ctas">
-              <Link className="text-cta" to={`/${locale}/projects`}>
-                {hero.ctaProjects} <FontAwesomeIcon icon="arrow-right" />
-              </Link>
-              <Link className="text-cta secondary" to={`/${locale}/contact`}>
-                {hero.ctaContact}
-              </Link>
-              <CvButton />
-            </div>
+      <section className="hero hero--canvas">
+        <HeroCanvas locale={locale} />
+        <div className="hero-shade" aria-hidden="true" />
+        <div className="wrap hero-inner">
+          <p className="kicker">{hero.kicker}</p>
+          <h1>{hero.name}</h1>
+          <p className="role">{hero.role}</p>
+          <p className="pitch">{hero.pitch}</p>
+          <div className="hero-ctas">
+            <Link className="text-cta" to={`/${locale}/projects`}>
+              {hero.ctaProjects} <FontAwesomeIcon icon="arrow-right" />
+            </Link>
+            <Link className="text-cta secondary" to={`/${locale}/contact`}>
+              {hero.ctaContact}
+            </Link>
+            <CvButton />
           </div>
-          <figure className="hero-photo">
-            <div className="hero-artwork-frame">
-              <HeroArtwork locale={locale} />
-            </div>
-            {typeof heroCaption === "string" && (
-              <figcaption className="haiku-caption">{heroCaption}</figcaption>
-            )}
-          </figure>
         </div>
+        {typeof heroCaption === "string" && <p className="haiku-caption">{heroCaption}</p>}
       </section>
-
-      <StaffDivider />
 
       <section className="section">
         <div className="wrap prose">
@@ -78,8 +69,6 @@ export default function Home() {
           </p>
         </div>
       </section>
-
-      <StaffDivider />
 
       <section className="band" aria-label={sections.featuredTitle}>
         <div className="wrap">
@@ -101,15 +90,13 @@ export default function Home() {
         </div>
       </section>
 
-      <StaffDivider />
-
       <section className="section">
         <div className="wrap">
           <CapabilityList />
         </div>
       </section>
 
-      <section className="section">
+      <section className="band" aria-label={sections.githubTitle}>
         <div className="wrap">
           <div className="section-head">
             <p className="kicker">{sections.githubKicker}</p>
@@ -136,7 +123,7 @@ export default function Home() {
         </div>
       </section>
 
-      <LogoRibbon />
+      <LogoCarousel />
     </div>
   );
 }

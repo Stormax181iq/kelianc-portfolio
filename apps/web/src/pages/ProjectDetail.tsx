@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useContent } from "../i18n/ContentContext";
 import { api, type ProjectDetailDto } from "../api/client";
+import LinkifiedText from "../components/LinkifiedText";
 
 export default function ProjectDetail() {
   const { slug } = useParams();
@@ -87,24 +88,24 @@ export default function ProjectDetail() {
             <span className="measure" aria-hidden="true">{nextMeasure()}</span>
             {page.contextTitle}
           </h2>
-          <p>{project.context}</p>
+          <p><LinkifiedText text={project.context} /></p>
           <h2>
             <span className="measure" aria-hidden="true">{nextMeasure()}</span>
             {page.methodsTitle}
           </h2>
-          <p>{project.methods}</p>
+          <p><LinkifiedText text={project.methods} /></p>
           <h2>
             <span className="measure" aria-hidden="true">{nextMeasure()}</span>
             {page.resultsTitle}
           </h2>
-          <p>{project.results}</p>
+          <p><LinkifiedText text={project.results} /></p>
           {project.contribution && (
             <>
               <h2>
                 <span className="measure" aria-hidden="true">{nextMeasure()}</span>
                 {page.contributionTitle}
               </h2>
-              <p>{project.contribution}</p>
+              <p><LinkifiedText text={project.contribution} /></p>
             </>
           )}
           {project.reuse && (
@@ -113,7 +114,7 @@ export default function ProjectDetail() {
                 <span className="measure" aria-hidden="true">{nextMeasure()}</span>
                 {page.reuseTitle}
               </h2>
-              <p>{project.reuse}</p>
+              <p><LinkifiedText text={project.reuse} /></p>
             </>
           )}
           {project.trace && (
@@ -125,10 +126,10 @@ export default function ProjectDetail() {
               {project.trace.mediaPath ? (
                 <figure className="trace">
                   <img src={project.trace.mediaPath} alt={project.trace.caption} loading="lazy" />
-                  <figcaption>{project.trace.caption}</figcaption>
+                  <figcaption><LinkifiedText text={project.trace.caption} /></figcaption>
                 </figure>
               ) : (
-                <p className="muted">{project.trace.caption}</p>
+                <p className="muted"><LinkifiedText text={project.trace.caption} /></p>
               )}
             </>
           )}
