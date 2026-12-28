@@ -136,7 +136,11 @@ function makeProjects(pool: Pool): ProjectRepository {
 function makeTimeline(pool: Pool): TimelineRepository {
   return {
     async list() {
-      const res = await pool.query('SELECT * FROM timeline_events ORDER BY "order" ASC, start_date DESC');
+      // Ongoing events (null end date) first, then by end date descending,
+      // ties broken by start date descending, then manual order.
+      const res = await pool.query(
+        'SELECT * FROM timeline_events ORDER BY end_date DESC NULLS FIRST, start_date DESC, "order" ASC',
+      );
       return res.rows.map(rowToTimeline);
     },
     async upsert(e) {

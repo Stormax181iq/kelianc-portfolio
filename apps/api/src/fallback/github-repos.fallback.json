@@ -2,28 +2,28 @@
   {
     "name": "parloir-blog",
     "fullName": "Stormax181iq/parloir-blog",
-    "description": "Personal blog engine built with the PERN stack (PostgreSQL, Express, React, Node.js) in TypeScript.",
+    "description": "A simple blogging application where users can register, login, setup their blog and write posts.",
     "url": "https://github.com/Stormax181iq/parloir-blog",
-    "language": "TypeScript",
+    "language": "JavaScript",
     "stars": 0,
-    "updatedAt": "2026-01-01T00:00:00Z"
+    "updatedAt": "2025-07-18T13:24:16Z"
   },
   {
     "name": "single-page-site-builder",
     "fullName": "Stormax181iq/single-page-site-builder",
-    "description": "Tool to generate single-page websites from a simple configuration.",
+    "description": "Simple app where users can pick a webpage template and certain parts of it. Part of my full stack learning journey",
     "url": "https://github.com/Stormax181iq/single-page-site-builder",
-    "language": "TypeScript",
+    "language": "SCSS",
     "stars": 0,
-    "updatedAt": "2026-01-01T00:00:00Z"
+    "updatedAt": "2025-08-10T12:42:35Z"
   },
   {
     "name": "bip-ai-study-coach",
     "fullName": "Stormax181iq/bip-ai-study-coach",
-    "description": "Python study assistant built during the Erasmus BIP week in Tallinn: turns course notes into study plans and quizzes with generative AI.",
+    "description": "An AI study coach prototype that allows students to learn more efficiently using AI. Part of the Erasmus BIP in Tallinn \"Solving problems using generative AI\"",
     "url": "https://github.com/Stormax181iq/bip-ai-study-coach",
     "language": "Python",
     "stars": 0,
-    "updatedAt": "2026-01-01T00:00:00Z"
+    "updatedAt": "2026-11-05T07:54:17Z"
   }
 ]

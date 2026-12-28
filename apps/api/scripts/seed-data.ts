@@ -10,6 +10,15 @@ import type { ContentBlock, ProjectDetail, TimelineEvent } from "@kelianc/shared
  * French typography: non-breaking spaces (U+00A0) before : ; ? ! and inside
  * « » guillemets are written as literal characters in the fr strings.
  */
+const logoCarousel = [
+  { name: "Parlement Européen des Lycéens", url: "https://pelhq.eu", logo: "/logos/pel.png" },
+  { name: "Let's Promote Europe", url: "https://lpehq.eu", logo: "/logos/lpe.png" },
+  { name: "IUT de Montpellier-Sète", url: "https://iut-montpellier-sete.edu.umontpellier.fr", logo: "/logos/iut.png" },
+  { name: "Université de Montpellier", url: "https://www.umontpellier.fr", logo: "/logos/um.svg" },
+  { name: "Enedis", url: "https://www.enedis.fr", logo: "/logos/enedis.svg" },
+  { name: "Decathlon", url: "https://www.decathlon.fr", logo: "/logos/decathlon.png" },
+];
+
 export const contentBlocks: ContentBlock[] = [
   {
     key: "meta",
@@ -72,8 +81,8 @@ export const contentBlocks: ContentBlock[] = [
   {
     key: "home.heroCaption",
     value: {
-      en: "A world to build, / fusion with nature — / a man at peace. (translation of my French haiku)",
-      fr: "« Un monde à bâtir, / Fusion avec la nature — / Un homme apaisé. »",
+      en: "A world to build,\nfusion with nature,\na man at peace.\n(My haiku, translated from French.)",
+      fr: "« Un monde à bâtir,\nFusion avec la nature,\nUn homme apaisé. »",
     },
     updatedAt: new Date().toISOString(),
   },
@@ -82,12 +91,12 @@ export const contentBlocks: ContentBlock[] = [
     value: {
       en: {
         title: "Who I am",
-        text: "I am in my second year of the BUT Informatique at IUT de Montpellier-Sète, in the application development track. This site presents my projects, my background and my activities outside of code.",
+        text: "I am in my second year of the BUT Informatique at the IUT de Montpellier-Sète, in the application development track. I learned most of what I know by building complete web applications, by administering my own server and by working in teams. This site presents my projects, my background and what I do beyond code.",
         linkLabel: "For the full story, see the About page.",
       },
       fr: {
         title: "Qui je suis",
-        text: "Je suis en deuxième année de BUT Informatique à l'IUT de Montpellier-Sète, dans le parcours développement d'applications. Ce site présente mes projets, mon parcours et mes activités en dehors du code.",
+        text: "Je suis en deuxième année de BUT Informatique à l'IUT de Montpellier-Sète, dans le parcours développement d'applications. J'ai appris la plupart de ce que je sais en construisant des applications web complètes, en administrant mon serveur personnel et en travaillant en équipe. Ce site présente mes projets, mon parcours et ce que je fais en dehors du code.",
         linkLabel: "Pour mon histoire complète, voir la page À propos.",
       },
     },
@@ -107,6 +116,7 @@ export const contentBlocks: ContentBlock[] = [
         githubTitle: "On GitHub",
         githubSubtitle: "My public repositories.",
         ribbonTitle: "Experience and commitments",
+        ribbonSubtitle: "A few organisations I have worked or studied with. Click a logo to visit their website.",
         cvDownload: "Download my CV (PDF)",
         cvUnavailable: "My CV will be available here soon.",
       },
@@ -121,6 +131,7 @@ export const contentBlocks: ContentBlock[] = [
         githubTitle: "Sur GitHub",
         githubSubtitle: "Mes dépôts publics.",
         ribbonTitle: "Expériences et engagements",
+        ribbonSubtitle: "Quelques organisations avec lesquelles j'ai travaillé ou étudié. Cliquez sur un logo pour visiter leur site.",
         cvDownload: "Télécharger mon CV (PDF)",
         cvUnavailable: "Mon CV sera disponible ici prochainement.",
       },
@@ -130,8 +141,8 @@ export const contentBlocks: ContentBlock[] = [
   {
     key: "home.logos",
     value: {
-      en: ["Let's Promote Europe", "Parlement Européen des Lycéens", "Decathlon", "IUT de Montpellier-Sète"],
-      fr: ["Let's Promote Europe", "Parlement Européen des Lycéens", "Decathlon", "IUT de Montpellier-Sète"],
+      en: logoCarousel,
+      fr: logoCarousel,
     },
     updatedAt: new Date().toISOString(),
   },
@@ -142,14 +153,14 @@ export const contentBlocks: ContentBlock[] = [
         { title: "Building complete applications", detail: "From the database schema to the interface, on Parloir, Site Builder and this portfolio." },
         { title: "Learning a technology on my own", detail: "Jetpack Compose to rebuild LPE Events. Self-taught (non-exhaustive list): Roadmap.sh, CS50, Princeton's \"Algorithms, Part 1\" course and the Clean Code book." },
         { title: "Working in a team with Scrum", detail: "Product Owner on AlumnIUT, between user stories, backlog and client relations." },
-        { title: "Administering systems", detail: "My own server on Ubuntu Server, with Nextcloud, Immich and ClipCascade behind Caddy, on kelianc.eu. Several operating systems daily." },
+        { title: "Administering systems", detail: "My own server on Ubuntu Server, exposed via Caddy and a Cloudflare Tunnel on kelianc.eu, with regular updates and backups." },
         { title: "Testing and securing", detail: "Unit tests on Dominion Seaside. Authentication and hashed passwords on Parloir and AlumnIUT." },
       ],
       fr: [
         { title: "Développer des applications complètes", detail: "Du schéma de base de données à l'interface, sur Parloir, Site Builder et ce portfolio." },
         { title: "Apprendre une technologie en autonomie", detail: "Jetpack Compose pour refondre LPE Events. En autodidacte (liste non exhaustive) : Roadmap.sh, CS50, le cours « Algorithms, Part 1 » de Princeton et le livre Clean Code." },
         { title: "Travailler en équipe avec Scrum", detail: "Product Owner sur AlumnIUT, entre user stories, backlog et relation client." },
-        { title: "Administrer des systèmes", detail: "Mon serveur personnel sous Ubuntu Server, avec Nextcloud, Immich et ClipCascade derrière Caddy, sur kelianc.eu. Plusieurs systèmes au quotidien." },
+        { title: "Administrer des systèmes", detail: "Mon serveur personnel sous Ubuntu Server, exposé via Caddy et un tunnel Cloudflare sur kelianc.eu, avec mises à jour et sauvegardes régulières." },
         { title: "Tester et sécuriser", detail: "Tests unitaires sur Dominion Seaside. Authentification et mots de passe hachés sur Parloir et AlumnIUT." },
       ],
     },
@@ -212,7 +223,7 @@ export const contentBlocks: ContentBlock[] = [
         kicker: "Projects",
         title: "All my projects",
         subtitle:
-          "Academic, personal and professional projects, carried out during the BUT and outside it. Each page details the context, my way of working and the results, with proofs.",
+          "Academic, personal and professional projects, carried out during the BUT and outside it. Each page details the context, my way of working and the results, with references.",
         filterLabel: "Filter projects",
         filterAll: "All", filterAcademic: "Academic", filterPersonal: "Personal", filterProfessional: "Professional",
         empty: "No project in this category yet.",
@@ -233,9 +244,9 @@ export const contentBlocks: ContentBlock[] = [
         kicker: "Projets",
         title: "Tous mes projets",
         subtitle:
-          "Projets académiques, personnels et professionnels, menés pendant le BUT et en dehors. Chaque page détaille le contexte, ma méthode de travail et les résultats, avec des preuves.",
+          "Projets académiques, personnels et professionnels, menés pendant le BUT et en dehors. Chaque page détaille le contexte, ma méthode de travail et les résultats, avec des références.",
         filterLabel: "Filtrer les projets",
-        filterAll: "Tous", filterAcademic: "Académiques", filterPersonal: "Personnels", filterProfessional: "Professionnels",
+        filterAll: "Tous", filterAcademic: "Académique", filterPersonal: "Personnel", filterProfessional: "Professionnel",
         empty: "Pas encore de projet dans cette catégorie.",
         readMore: "Lire le récit complet",
         notFound: "Projet introuvable",
@@ -419,20 +430,20 @@ export const projects: ProjectDetail[] = [
     order: 1,
     title: { en: "LPE Events", fr: "LPE Events" },
     summary: {
-      en: "Native Android rebuild of Let's Promote Europe's events app, published on the Play Store and used by the 520 participants of the 2026 Parlement Européen des Lycéens.",
-      fr: "Refonte native Android de l'application événementielle de Let's Promote Europe, publiée sur le Play Store et utilisée par les 520 participants du Parlement Européen des Lycéens 2026.",
+      en: "Android app developed as a volunteer for Let's Promote Europe since 2025, published on the Play Store and used by the 520 participants of the 2026 Parlement Européen des Lycéens.",
+      fr: "Application Android développée bénévolement pour Let's Promote Europe depuis 2025, publiée sur le Play Store et utilisée par les 520 participants du Parlement Européen des Lycéens 2026.",
     },
     context: {
-      en: "The association Let's Promote Europe (LPE) organises the Parlement Européen des Lycéens. Its Android app relied on an old Flutter version, dated and behind the iOS one. The presidency entrusted me with rebuilding it as a native Android app. I had to learn Jetpack Compose and rebuild the application, adding the missing features. A volunteer project.",
-      fr: "L'association Let's Promote Europe (LPE) organise le Parlement Européen des Lycéens. Son application Android reposait sur une ancienne version Flutter, vieillissante et en retard sur la version iOS. La présidence m'a confié sa refonte en application native Android. J'ai dû apprendre Jetpack Compose et reconstruire l'application, en y ajoutant les fonctionnalités manquantes. Projet bénévole.",
+      en: "The association Let's Promote Europe (LPE) organises the Parlement Européen des Lycéens. Its Android app relied on an old Flutter version, dated and behind the iOS one. The presidency entrusted me with rebuilding it as a native Android app. I had to learn Jetpack Compose and rebuild the application, adding the missing features. The users are the PEL participants, students and teachers who rely on the app throughout the session. A volunteer project.",
+      fr: "L'association Let's Promote Europe (LPE) organise le Parlement Européen des Lycéens. Son application Android reposait sur une ancienne version Flutter, vieillissante et en retard sur la version iOS. La présidence m'a confié sa refonte en application native Android. J'ai dû apprendre Jetpack Compose et reconstruire l'application, en y ajoutant les fonctionnalités manquantes. Les utilisateurs sont les participants du PEL, lycéens et professeurs qui s'appuient sur l'application pendant toute la session. Projet bénévole.",
     },
     methods: {
-      en: "On the development side, I was on my own. I taught myself Jetpack Compose and rebuilt the app in Kotlin, with an MVVM architecture. But I was not alone on the project. I gathered the specifications from the LPE team and asked the backend developer many questions about the API. There I learned to skill up on a framework on my own, starting from a real need.",
-      fr: "Côté développement, j'étais seul. J'ai appris Jetpack Compose par moi-même et reconstruit l'application en Kotlin, avec une architecture MVVM. Mais je n'étais pas seul sur le projet. J'ai recueilli les spécifications auprès de l'équipe de LPE et posé beaucoup de questions au développeur du back-end sur l'API. J'y ai appris à me former seul à un framework, à partir d'un besoin réel.",
+      en: "It was my first Android application. On the development side, I was on my own. I taught myself Jetpack Compose and rebuilt the app in Kotlin, with an MVVM architecture. But I was not alone on the project. I gathered the specifications from the LPE team and asked the backend developer many questions about the API. There I learned to skill up on a framework on my own, starting from a real need.",
+      fr: "C'était ma première application Android. Côté développement, j'étais seul. J'ai appris Jetpack Compose par moi-même et reconstruit l'application en Kotlin, avec une architecture MVVM. Mais je n'étais pas seul sur le projet. J'ai recueilli les spécifications auprès de l'équipe de LPE et posé beaucoup de questions au développeur du back-end sur l'API. J'y ai appris à me former seul à un framework, à partir d'un besoin réel.",
     },
     results: {
-      en: "The app is published on the Play Store. It was used by the 520 participants of the 2026 session of the Parlement Européen des Lycéens to follow current events.",
-      fr: "L'application est publiée sur le Play Store. Elle a servi aux 520 participants de la session 2026 du Parlement Européen des Lycéens pour suivre les événements en cours.",
+      en: "The app is published on the Play Store. I handled the whole release process, from the developer account to the store listing. It was used by the 520 participants of the 2026 session of the Parlement Européen des Lycéens to follow current events.",
+      fr: "L'application est publiée sur le Play Store. J'ai géré toute la publication, du compte développeur à la fiche du store. Elle a servi aux 520 participants de la session 2026 du Parlement Européen des Lycéens pour suivre les événements en cours.",
     },
     skills: [],
     contribution: null,
@@ -440,13 +451,7 @@ export const projects: ProjectDetail[] = [
       en: "Being able to learn a technology on my own and to work with an existing API will serve me directly during my internship.",
       fr: "Savoir apprendre une technologie seul et dialoguer avec une API existante me servira directement pendant mon stage.",
     },
-    trace: {
-      mediaPath: null,
-      caption: {
-        en: "The app is public on the Play Store (link above).",
-        fr: "L'application est publique sur le Play Store (lien ci-dessus).",
-      },
-    },
+    trace: null,
   },
   {
     slug: "alumniut",
@@ -459,16 +464,16 @@ export const projects: ProjectDetail[] = [
     order: 2,
     title: { en: "AlumnIUT", fr: "AlumnIUT" },
     summary: {
-      en: "A web platform to manage the alumni of IUT de Montpellier-Sète, by a team of six for a real client from the PREA. Work in progress.",
-      fr: "Plateforme web de gestion des alumni de l'IUT de Montpellier-Sète, en équipe de six pour un client réel du PREA. Projet en cours.",
+      en: "A web platform to manage the alumni of IUT de Montpellier-Sète, built by a team of six for a real client from the university. Work in progress.",
+      fr: "Plateforme web de gestion des alumni de l'IUT de Montpellier-Sète, en équipe de six pour un client réel de l'université. Projet en cours.",
     },
     context: {
-      en: "BUT Informatique SAÉ 3A. We had to design a web platform to manage and connect the IUT's alumni. The client is a real person from the PREA (Pôle Relations Entreprises et Alternance). Their requests evolved from one sprint to the next and we had to adapt continuously, like in a real Scrum project. A shared functional guide set the business rules for the eight teams on the project. The imposed constraints were PHP without a framework and the Scrum method. Carried out during semester 3, by a team of six.",
-      fr: "SAÉ 3A du BUT Informatique. Nous devions concevoir une plateforme web de gestion et de mise en relation des alumni de l'IUT. Le client est une personne réelle du PREA (Pôle Relations Entreprises et Alternance). Ses demandes évoluaient d'un sprint à l'autre et nous avons dû nous adapter en continu, comme dans un vrai projet Scrum. Un guide fonctionnel commun fixait les règles métier pour les huit équipes sur le projet. Les contraintes imposées étaient PHP sans framework et la méthode Scrum. Projet mené pendant le semestre 3, en équipe de six.",
+      en: "Semester 3 university project. We had to design a web platform to manage and connect the IUT's alumni. The client is a real person from the PREA (Pôle Relations Entreprises et Alternance), the company relations and work-study office of the IUT. Their requests evolved from one sprint to the next and we had to adapt continuously, like in a real Scrum project. A shared functional guide set the business rules for the eight teams on the project. The imposed constraints were PHP without a framework and the Scrum method. Carried out by a team of six.",
+      fr: "Projet universitaire de semestre 3. Nous devions concevoir une plateforme web de gestion et de mise en relation des alumni de l'IUT. Le client est une personne réelle du PREA (Pôle Relations Entreprises et Alternance) de l'IUT. Ses demandes évoluaient d'un sprint à l'autre et nous avons dû nous adapter en continu, comme dans un vrai projet Scrum. Un guide fonctionnel commun fixait les règles métier pour les huit équipes sur le projet. Les contraintes imposées étaient PHP sans framework et la méthode Scrum. Projet mené en équipe de six.",
     },
     methods: {
-      en: "We worked with Scrum, with story mapping, sprint planning, progress check-ins and reviews. As Product Owner, I wrote the user stories and their acceptance tests, prepared the planning pokers, defined the sprint goals and put questions to the client. On the technical side, the team built the application in PHP without a framework, with PostgreSQL and Docker. There I learned to turn a client need into stories a team can directly use.",
-      fr: "Nous avons travaillé en Scrum, avec story mapping, planification de sprint, points d'avancement et revues. Comme Product Owner, j'ai rédigé les user stories et leurs tests d'acceptation, préparé les planning poker, défini les sprint goals et posé les questions au client. Côté technique, l'équipe a construit l'application en PHP sans framework, avec PostgreSQL et Docker. J'y ai appris à transformer un besoin client en histoires directement utilisables par une équipe.",
+      en: "We worked with Scrum, with story mapping, sprint planning, progress check-ins and reviews. As Product Owner, I wrote the user stories and their acceptance tests, prepared the planning pokers, defined the sprint goals and put questions to the client. On the technical side, the team built the application in PHP without a framework, with PostgreSQL and Docker. Particular attention was paid to security. The site is closed to unauthenticated visitors and handles personal data, which makes the GDPR apply. There I learned to turn a client need into stories a team can directly use.",
+      fr: "Nous avons travaillé en Scrum, avec story mapping, planification de sprint, points d'avancement et revues. Comme Product Owner, j'ai rédigé les user stories et leurs tests d'acceptation, préparé les planning poker, défini les sprint goals et posé les questions au client. Côté technique, l'équipe a construit l'application en PHP sans framework, avec PostgreSQL et Docker. Une attention particulière a été portée à la sécurité. Le site est fermé aux visiteurs non authentifiés et traite des données personnelles, ce qui le soumet au RGPD. J'y ai appris à transformer un besoin client en histoires directement utilisables par une équipe.",
     },
     results: {
       en: "Work in progress. The final review is expected mid-January 2027. At this stage, the application lets users submit an alumni application, log in, browse a filterable alumni directory (with rights depending on the department or the PREA) and accept or reject these requests.",
@@ -504,8 +509,8 @@ export const projects: ProjectDetail[] = [
       fr: "Projet personnel, mené seul sur mon temps libre pour apprendre le développement full-stack. L'idée et le design sont fortement inspirés de Medium. Aucune technologie ne m'était imposée et j'ai dû faire mes choix moi-même. C'est ma première application complète, pensée de A à Z à partir d'une idée personnelle.",
     },
     methods: {
-      en: "I designed the PostgreSQL database, built an API in Node.js with Express (JWT token authentication, passwords hashed with bcrypt) and developed the interface in React, with a Markdown editor for posts. The repository is organised into two folders, client/ and server/. There I learned to carry a full-stack project end to end.",
-      fr: "J'ai conçu la base PostgreSQL, construit une API en Node.js avec Express (authentification par jetons JWT, mots de passe hachés avec bcrypt) et développé l'interface en React, avec un éditeur Markdown pour les articles. Le dépôt est organisé en deux dossiers, client/ et server/. J'y ai appris à mener un projet full-stack de bout en bout.",
+      en: "I designed the PostgreSQL database, built an API in Node.js with Express (JWT token authentication, passwords hashed with bcrypt) and developed the interface in React with Tailwind CSS, with a Markdown editor for posts. The repository is organised into two folders, client/ and server/, and the API into routes, controllers and models. There I learned to carry a full-stack project end to end.",
+      fr: "J'ai conçu la base PostgreSQL, construit une API en Node.js avec Express (authentification par jetons JWT, mots de passe hachés avec bcrypt) et développé l'interface en React avec Tailwind CSS, avec un éditeur Markdown pour les articles. Le dépôt est organisé en deux dossiers, client/ et server/, et l'API en routes, contrôleurs et modèles. J'y ai appris à mener un projet full-stack de bout en bout.",
     },
     results: {
       en: "The application runs locally. Registration, login, blog creation and post publishing. I did not put it online, it was a project to learn. The code is public on GitHub.",
@@ -517,13 +522,7 @@ export const projects: ProjectDetail[] = [
       en: "The foundations laid here, database, API and authentication, will be my starting point for my next projects.",
       fr: "Les bases posées ici, base de données, API et authentification, me serviront de point de départ pour mes prochains projets.",
     },
-    trace: {
-      mediaPath: null,
-      caption: {
-        en: "The source code is public on GitHub (link above).",
-        fr: "Le code source est public sur GitHub (lien ci-dessus).",
-      },
-    },
+    trace: null,
   },
   {
     slug: "dominion-seaside",
@@ -536,16 +535,16 @@ export const projects: ProjectDetail[] = [
     order: 4,
     title: { en: "Dominion Seaside", fr: "Dominion Seaside" },
     summary: {
-      en: "The Dominion card game (Seaside expansion) implemented in Java then JavaFX, in a pair, as part of SAÉ 2.01. Graded 14.8/20.",
-      fr: "Le jeu de cartes Dominion (extension Seaside) implémenté en Java puis en JavaFX, en binôme, dans le cadre de la SAÉ 2.01. Noté 14,8/20.",
+      en: "The Dominion card game (Seaside expansion) implemented in Java then JavaFX, in a pair, as a semester 2 university project. Graded 14.8/20.",
+      fr: "Le jeu de cartes Dominion (extension Seaside) implémenté en Java puis en JavaFX, en binôme, dans le cadre d'un projet universitaire de semestre 2. Noté 14,8/20.",
     },
     context: {
-      en: "Semester 2 SAÉ 2.01. The task was to implement the Dominion card game, Seaside expansion, in a pair. A code skeleton was provided, but the architecture remained free as long as certain return values were respected. The project ran in two phases. The game mechanics in Java, from March to April 2026, then the graphical interface in JavaFX, from May to June 2026.",
-      fr: "SAÉ 2.01 de semestre 2. Il s'agissait d'implémenter le jeu de cartes Dominion, extension Seaside, en binôme. Un squelette de code était fourni, mais l'architecture restait libre tant que certaines valeurs de retour étaient respectées. Le projet se déroulait en deux phases. La mécanique du jeu en Java, de mars à avril 2026, puis l'interface graphique en JavaFX, de mai à juin 2026.",
+      en: "Semester 2 university project. The task was to implement the Dominion card game, Seaside expansion, in a pair. A code skeleton was provided, but the architecture remained free as long as certain return values were respected. The project ran in two phases. The game mechanics in Java, from March to April 2026, then the graphical interface in JavaFX, from May to June 2026.",
+      fr: "Projet universitaire de semestre 2. Il s'agissait d'implémenter le jeu de cartes Dominion, extension Seaside, en binôme. Un squelette de code était fourni, mais l'architecture restait libre tant que certaines valeurs de retour étaient respectées. Le projet se déroulait en deux phases. La mécanique du jeu en Java, de mars à avril 2026, puis l'interface graphique en JavaFX, de mai à juin 2026.",
     },
     methods: {
-      en: "The main difficulty lay in the richness of the rules and their many edge cases. We relied on the game's official wiki (Dominion Strategy Wiki) to identify each edge case, write the corresponding unit tests and check the code's behaviour. There I learned to turn detailed rules into tested code.",
-      fr: "La difficulté principale tenait à la richesse des règles et à leurs nombreux cas particuliers. Nous nous sommes appuyés sur le wiki officiel du jeu (Dominion Strategy Wiki) pour identifier chaque cas limite, écrire les tests unitaires correspondants et vérifier le comportement du code. J'y ai appris à transformer des règles détaillées en code testé.",
+      en: "The main difficulty lay in the richness of the rules and their many edge cases. We relied on the game's official wiki, the Dominion Strategy Wiki (https://wiki.dominionstrategy.com/index.php/Seaside), to identify each edge case, write the corresponding unit tests and check the code's behaviour. Grading relied partly on secret automated tests and on each partner's individual contribution. There I learned to turn detailed rules into tested code.",
+      fr: "La difficulté principale tenait à la richesse des règles et à leurs nombreux cas particuliers. Nous nous sommes appuyés sur le wiki officiel du jeu, le Dominion Strategy Wiki (https://wiki.dominionstrategy.com/index.php/Seaside), pour identifier chaque cas limite, écrire les tests unitaires correspondants et vérifier le comportement du code. La notation reposait en partie sur des tests automatisés secrets et sur la contribution individuelle de chacun. J'y ai appris à transformer des règles détaillées en code testé.",
     },
     results: {
       en: "A playable application end to end, graded 14.8/20. With so many rules and edge cases, clear and tested code was not a luxury but a necessity to move forward.",
@@ -565,7 +564,7 @@ export const projects: ProjectDetail[] = [
   {
     slug: "home-server",
     category: "personal",
-    tech: ["Ubuntu Server", "Caddy", "Nextcloud", "Immich", "ClipCascade"],
+    tech: ["Linux", "Cloudflare Tunnel", "Caddy"],
     image: null,
     repoUrl: null,
     demoUrl: null,
@@ -573,20 +572,20 @@ export const projects: ProjectDetail[] = [
     order: 5,
     title: { en: "My home server", fr: "Mon serveur personnel" },
     summary: {
-      en: "An old laptop turned into a server running Ubuntu Server. Nextcloud, Immich and ClipCascade accessible from my domain kelianc.eu, behind a Caddy reverse proxy.",
-      fr: "Un vieux portable reconverti en serveur sous Ubuntu Server. Nextcloud, Immich et ClipCascade accessibles depuis mon domaine kelianc.eu, derrière un reverse proxy Caddy.",
+      en: "My old laptop turned into a Linux server. My everyday self-hosted applications, available on my domain kelianc.eu behind Caddy and a Cloudflare Tunnel.",
+      fr: "Mon vieux portable reconverti en serveur Linux. Mes applications du quotidien auto-hébergées, accessibles sur mon domaine kelianc.eu derrière Caddy et un tunnel Cloudflare.",
     },
     context: {
       en: "A personal project, outside any school framework. Turning an old laptop into a server to host my own services and learn system administration in real conditions.",
       fr: "Projet personnel, hors de tout cadre scolaire. Transformer un ancien ordinateur portable en serveur pour héberger mes propres services et apprendre l'administration système en conditions réelles.",
     },
     methods: {
-      en: "I installed Ubuntu Server, then Nextcloud (files), Immich (photos) and ClipCascade (clipboard synchronisation). I configured my router (port forwarding, static IP leases), a Caddy reverse proxy, my domain name kelianc.eu and connection security. I also install my own machines. Arch Linux in dual boot, installed manually without archinstall, alongside Windows, Ubuntu and Fedora. There I practised system installation, networking and the securing of exposed services.",
-      fr: "J'ai installé Ubuntu Server, puis Nextcloud (fichiers), Immich (photos) et ClipCascade (synchronisation de presse-papiers). J'ai configuré mon routeur (redirection de ports, baux IP statiques), un reverse proxy Caddy, mon nom de domaine kelianc.eu et la sécurisation des connexions. J'installe aussi mes propres postes. Arch Linux en dual boot, installé manuellement sans archinstall, aux côtés de Windows, Ubuntu et Fedora. J'y ai pratiqué l'installation de systèmes, le réseau et la sécurisation de services exposés.",
+      en: "I installed Ubuntu Server, then my applications, Nextcloud for files, Immich for photos, ClipCascade for clipboard sync, and others. The services are exposed on my domain kelianc.eu via Caddy and a Cloudflare Tunnel, set up instead of port forwarding. My home IP address is no longer exposed and only the necessary services are published. On the security side, I keep everything updated and run regular backups. After the PHP2Shell incident, a critical PHP vulnerability, I updated my instance and hardened its configuration.",
+      fr: "J'ai installé Ubuntu Server, puis mes applications, Nextcloud pour les fichiers, Immich pour les photos, ClipCascade pour la synchronisation de presse-papiers, et d'autres encore. Les services sont exposés sur mon domaine kelianc.eu via Caddy et un tunnel Cloudflare, mis en place à la place de la redirection de ports. Mon adresse IP personnelle n'est plus exposée et seuls les services nécessaires sont publiés. Côté sécurité, je maintiens tout à jour et je fais des sauvegardes régulières. Après l'incident PHP2Shell, une faille critique de PHP, j'ai mis à jour mon instance et durci sa configuration.",
     },
     results: {
-      en: "My services are accessible from any device through their public login pages. I manage several systems daily. Windows, Ubuntu, Ubuntu Server, Fedora and Arch.",
-      fr: "Mes services sont accessibles depuis n'importe quel appareil via leurs pages de connexion publiques. Je gère au quotidien plusieurs systèmes. Windows, Ubuntu, Ubuntu Server, Fedora et Arch.",
+      en: "Every day, this server runs real applications that I use for everything, such as Home Assistant, Ente, Immich and Nextcloud, all under my own control. It is also a permanent learning ground for networking, Linux and security.",
+      fr: "Au quotidien, ce serveur fait tourner de vraies applications que j'utilise pour tout, comme Home Assistant, Ente, Immich et Nextcloud, toutes sous mon propre contrôle. C'est aussi un terrain d'apprentissage permanent pour le réseau, Linux et la sécurité.",
     },
     skills: [],
     contribution: null,
@@ -625,13 +624,7 @@ export const projects: ProjectDetail[] = [
     skills: [],
     contribution: null,
     reuse: null,
-    trace: {
-      mediaPath: null,
-      caption: {
-        en: "The source code is public on GitHub (link above).",
-        fr: "Le code source est public sur GitHub (lien ci-dessus).",
-      },
-    },
+    trace: null,
   },
   {
     slug: "bip-ai-study-coach",
@@ -662,13 +655,7 @@ export const projects: ProjectDetail[] = [
     skills: [],
     contribution: null,
     reuse: null,
-    trace: {
-      mediaPath: null,
-      caption: {
-        en: "The source code is public on GitHub (link above).",
-        fr: "Le code source est public sur GitHub (lien ci-dessus).",
-      },
-    },
+    trace: null,
   },
 ];
 
@@ -701,7 +688,7 @@ export const timelineEvents: Array<Omit<TimelineEvent, "id">> = [
     kind: "experience",
     startDate: "2025-08",
     endDate: "2025-08",
-    order: 1,
+    order: 2,
     title: { en: "Omnichannel sales associate (summer job)", fr: "Vendeur omnicanal (job d'été)" },
     organization: { en: "Decathlon", fr: "Decathlon" },
     description: {
@@ -713,7 +700,7 @@ export const timelineEvents: Array<Omit<TimelineEvent, "id">> = [
     kind: "experience",
     startDate: "2024-08",
     endDate: null,
-    order: 2,
+    order: 1,
     title: { en: "Volunteer at the Parlement Européen des Lycéens", fr: "Bénévole au Parlement Européen des Lycéens" },
     organization: { en: "Let's Promote Europe (LPE), Strasbourg", fr: "Let's Promote Europe (LPE), Strasbourg" },
     description: {
@@ -736,7 +723,7 @@ export const timelineEvents: Array<Omit<TimelineEvent, "id">> = [
   {
     kind: "certification",
     startDate: "2025-07",
-    endDate: null,
+    endDate: "2025-07",
     order: 1,
     title: { en: "Driving licence (B)", fr: "Permis de conduire B" },
     organization: { en: "France", fr: "France" },
@@ -745,7 +732,7 @@ export const timelineEvents: Array<Omit<TimelineEvent, "id">> = [
   {
     kind: "certification",
     startDate: "2022-06",
-    endDate: null,
+    endDate: "2022-06",
     order: 2,
     title: { en: "BIA (aviation initiation certificate)", fr: "BIA" },
     organization: { en: "France", fr: "France" },
