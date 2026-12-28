@@ -45,6 +45,7 @@ export const projectUpsertSchema = z.object({
   results: localizedText,
   skills: z.array(localizedText).max(30),
   contribution: localizedText.nullable(),
+  reuse: localizedText.nullable(),
   traceMediaPath: z.string().max(500).nullable(),
   traceCaption: localizedText.nullable(),
 });

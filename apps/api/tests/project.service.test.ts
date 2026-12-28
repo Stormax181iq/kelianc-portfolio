@@ -19,6 +19,7 @@ const project: ProjectDetail = {
   results: { en: "Results EN", fr: "Résultats FR" },
   skills: [{ en: "React", fr: "React" }, { en: "SQL", fr: "SQL" }],
   contribution: { en: "I did everything", fr: "J'ai tout fait" },
+  reuse: { en: "Reuse EN", fr: "Réutilisation FR" },
   trace: { mediaPath: "/uploads/demo.png", caption: { en: "Screenshot", fr: "Capture" } },
 };
 
@@ -44,6 +45,7 @@ describe("project service", () => {
     expect(detail?.context).toBe("Contexte FR");
     expect(detail?.skills).toEqual(["React", "SQL"]);
     expect(detail?.contribution).toBe("J'ai tout fait");
+    expect(detail?.reuse).toBe("Réutilisation FR");
     expect(detail?.trace?.caption).toBe("Capture");
   });
 
@@ -75,12 +77,14 @@ describe("project service", () => {
       results: { en: "", fr: "" },
       skills: [],
       contribution: null,
+      reuse: null,
       traceMediaPath: null,
       traceCaption: null,
     });
     expect(stored).not.toBeNull();
     expect(stored!.image).toBeNull();
     expect(stored!.repoUrl).toBeNull();
+    expect(stored!.reuse).toBeNull();
     expect(stored!.trace).toBeNull();
   });
 });

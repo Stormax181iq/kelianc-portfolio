@@ -30,7 +30,7 @@ describe("projectUpsertSchema", () => {
       slug: "Bad Slug!", category: "personal", title: { en: "t", fr: "t" }, summary: { en: "s", fr: "s" },
       tech: [], image: null, repoUrl: "", demoUrl: "", featured: false, order: 0,
       context: { en: "c", fr: "c" }, methods: { en: "m", fr: "m" }, results: { en: "r", fr: "r" },
-      skills: [], contribution: null, traceMediaPath: null, traceCaption: null,
+      skills: [], contribution: null, reuse: null, traceMediaPath: null, traceCaption: null,
     };
     expect(projectUpsertSchema.safeParse(base).success).toBe(false);
     expect(projectUpsertSchema.safeParse({ ...base, slug: "parloir-blog" }).success).toBe(true);

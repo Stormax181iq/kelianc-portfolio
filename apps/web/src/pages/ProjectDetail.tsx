@@ -38,6 +38,10 @@ export default function ProjectDetail() {
   const catLabel =
     page[`filter${project.category.charAt(0).toUpperCase()}${project.category.slice(1)}`] ?? project.category;
 
+  // Measure numbers give the page a quiet score-like rhythm (decorative).
+  let measure = 0;
+  const nextMeasure = () => String(++measure).padStart(2, "0");
+
   return (
     <div className="page">
       <div className="wrap">
@@ -53,7 +57,7 @@ export default function ProjectDetail() {
         </header>
         <div className="detail-meta">
           <div className="block">
-            <p className="label">{page.techLabel ?? "Stack"}</p>
+            <p className="label">{page.techLabel ?? "Technologies"}</p>
             <p className="value">{project.tech.join(" · ")}</p>
           </div>
           {project.repoUrl && (
@@ -79,27 +83,45 @@ export default function ProjectDetail() {
         </div>
 
         <div className="detail-body prose">
-          <h2>{page.contextTitle}</h2>
+          <h2>
+            <span className="measure" aria-hidden="true">{nextMeasure()}</span>
+            {page.contextTitle}
+          </h2>
           <p>{project.context}</p>
-          <h2>{page.methodsTitle}</h2>
+          <h2>
+            <span className="measure" aria-hidden="true">{nextMeasure()}</span>
+            {page.methodsTitle}
+          </h2>
           <p>{project.methods}</p>
-          <h2>{page.resultsTitle}</h2>
+          <h2>
+            <span className="measure" aria-hidden="true">{nextMeasure()}</span>
+            {page.resultsTitle}
+          </h2>
           <p>{project.results}</p>
-          <h2>{page.skillsTitle}</h2>
-          <ul className="skill-inline">
-            {project.skills.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
           {project.contribution && (
             <>
-              <h2>{page.contributionTitle}</h2>
+              <h2>
+                <span className="measure" aria-hidden="true">{nextMeasure()}</span>
+                {page.contributionTitle}
+              </h2>
               <p>{project.contribution}</p>
+            </>
+          )}
+          {project.reuse && (
+            <>
+              <h2>
+                <span className="measure" aria-hidden="true">{nextMeasure()}</span>
+                {page.reuseTitle}
+              </h2>
+              <p>{project.reuse}</p>
             </>
           )}
           {project.trace && (
             <>
-              <h2>{page.traceTitle}</h2>
+              <h2>
+                <span className="measure" aria-hidden="true">{nextMeasure()}</span>
+                {page.traceTitle}
+              </h2>
               {project.trace.mediaPath ? (
                 <figure className="trace">
                   <img src={project.trace.mediaPath} alt={project.trace.caption} loading="lazy" />
