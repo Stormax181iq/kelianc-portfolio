@@ -18,6 +18,7 @@ const empty: ProjectUpsert = {
   results: { en: "", fr: "" },
   skills: [],
   contribution: null,
+  reuse: null,
   traceMediaPath: null,
   traceCaption: null,
 };
@@ -50,6 +51,7 @@ export default function ProjectsTab({ notify }: { notify: (m: string) => void })
       results: p.results,
       skills: p.skills,
       contribution: p.contribution,
+      reuse: p.reuse,
       traceMediaPath: p.trace?.mediaPath ?? null,
       traceCaption: p.trace?.caption ?? null,
     });
@@ -59,7 +61,7 @@ export default function ProjectsTab({ notify }: { notify: (m: string) => void })
     setError(null);
   };
 
-  const setPair = (field: "title" | "summary" | "context" | "methods" | "results" | "contribution" | "traceCaption", locale: "en" | "fr", value: string) => {
+  const setPair = (field: "title" | "summary" | "context" | "methods" | "results" | "contribution" | "reuse" | "traceCaption", locale: "en" | "fr", value: string) => {
     setForm((f) => {
       const cur = (f[field] ?? { en: "", fr: "" }) as { en: string; fr: string };
       return { ...f, [field]: { ...cur, [locale]: value } };
@@ -167,6 +169,14 @@ export default function ProjectsTab({ notify }: { notify: (m: string) => void })
           </label>
           <label>Contribution (FR)
             <textarea rows={3} value={form.contribution?.fr ?? ""} onChange={(e) => setPair("contribution", "fr", e.target.value)} />
+          </label>
+        </div>
+        <div className="two-col">
+          <label>Reuse — what I will reuse (EN)
+            <textarea rows={3} value={form.reuse?.en ?? ""} onChange={(e) => setPair("reuse", "en", e.target.value)} />
+          </label>
+          <label>Reuse — ce que je réutiliserai (FR)
+            <textarea rows={3} value={form.reuse?.fr ?? ""} onChange={(e) => setPair("reuse", "fr", e.target.value)} />
           </label>
         </div>
         <label>Trace media path

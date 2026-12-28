@@ -21,6 +21,7 @@ export interface LocalizedProjectDetail extends LocalizedProjectSummary {
   results: string;
   skills: string[];
   contribution: string | null;
+  reuse: string | null;
   trace: { mediaPath: string | null; caption: string } | null;
 }
 
@@ -57,6 +58,7 @@ export function createProjectService(repo: ProjectRepository) {
         results: pick(p.results, locale),
         skills: p.skills.map((s) => pick(s, locale)),
         contribution: p.contribution ? pick(p.contribution, locale) : null,
+        reuse: p.reuse ? pick(p.reuse, locale) : null,
         trace: p.trace ? { mediaPath: p.trace.mediaPath, caption: pick(p.trace.caption, locale) } : null,
       };
     },
@@ -77,6 +79,7 @@ export function createProjectService(repo: ProjectRepository) {
         results: input.results,
         skills: input.skills,
         contribution: input.contribution,
+        reuse: input.reuse,
         trace: input.traceCaption
           ? { mediaPath: input.traceMediaPath ?? null, caption: input.traceCaption }
           : null,

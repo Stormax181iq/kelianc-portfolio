@@ -33,6 +33,7 @@ export interface ProjectDetailDto extends ProjectSummaryDto {
   results: string;
   skills: string[];
   contribution: string | null;
+  reuse: string | null;
   trace: { mediaPath: string | null; caption: string } | null;
 }
 
@@ -54,14 +55,4 @@ export const api = {
   project: (slug: string, locale: Locale) => get<{ project: ProjectDetailDto }>(`/api/projects/${encodeURIComponent(slug)}?locale=${locale}`),
   timeline: (locale: Locale) => get<{ events: TimelineEventDto[] }>(`/api/timeline?locale=${locale}`),
   githubRepos: () => get<GithubReposResponse>("/api/github/repos"),
-  contact: (body: unknown) =>
-    fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }).then(async (res) => {
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error((json as { error?: { message?: string } }).error?.message ?? `Request failed: ${res.status}`);
-      return json as { accepted: boolean };
-    }),
 };

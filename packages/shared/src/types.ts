@@ -33,6 +33,8 @@ export interface ProjectDetail extends ProjectSummary {
   results: LocalizedText;
   skills: LocalizedText[];
   contribution: LocalizedText | null;
+  /** Fiche PPP 4e niveau (projectif): how the competencies will be reused. */
+  reuse: LocalizedText | null;
   trace: { mediaPath: string | null; caption: LocalizedText } | null;
 }
 

@@ -1,0 +1,415 @@
+import { useEffect, useRef } from "react";
+import type { Locale } from "@kelianc/shared";
+
+/**
+ * « Un monde à bâtir » — full-banner animated dusk landscape, drawn on a
+ * 2D canvas (no dependency). The layout is generated once from a seeded
+ * PRNG, so every visitor gets the same scene. Motion is deliberately slow:
+ * star twinkle, note drift, sun glow pulse, LED blink, reflection shimmer,
+ * plus a subtle pointer parallax. Everything freezes to a single static
+ * frame under prefers-reduced-motion, and the loop pauses when the hero is
+ * offscreen or the tab is hidden.
+ */
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export interface RidgePoint {
+  x: number;
+  y: number;
+}
+
+export interface Scene {
+  ridges: { points: RidgePoint[]; color: string; parallax: number }[];
+  stars: { x: number; y: number; size: number; glyph: string; phase: number; speed: number; alpha: number; warm: boolean }[];
+  notes: { x: number; y: number; size: number; glyph: string; phase: number; speed: number; sway: number }[];
+  shimmers: { x: number; y: number; w: number; phase: number }[];
+  sun: { x: number; y: number; r: number };
+  laptop: { x: number; y: number; parallax: number };
+  staffY: number;
+  staffGap: number;
+  waterY: number;
+}
+
+const STAR_GLYPHS = ["{", "}", ";", ":", "<", ">", "/", "*", "+", "="];
+
+/** Pure scene generator: same seed, same scene, everywhere. */
+export function createScene(seed = 20260928): Scene {
+  const rand = mulberry32(seed);
+  const TAU = Math.PI * 2;
+
+  const ridgeConfigs = [
+    { baseY: 0.5, amp: 0.055, color: "#54486e", parallax: 0.15 },
+    { baseY: 0.585, amp: 0.05, color: "#413661", parallax: 0.3 },
+    { baseY: 0.665, amp: 0.045, color: "#2f2750", parallax: 0.5 },
+    { baseY: 0.75, amp: 0.04, color: "#1f1a3a", parallax: 0.75 },
+    { baseY: 0.835, amp: 0.03, color: "#131022", parallax: 1 },
+  ];
+
+  const ridges = ridgeConfigs.map((cfg) => {
+    const f1 = TAU * (1.1 + rand() * 1.4);
+    const f2 = TAU * (2.6 + rand() * 2.2);
+    const f3 = TAU * (5.5 + rand() * 3.5);
+    const p1 = rand() * TAU;
+    const p2 = rand() * TAU;
+    const p3 = rand() * TAU;
+    const points: RidgePoint[] = [];
+    const N = 72;
+    for (let i = 0; i <= N; i++) {
+      const x = -0.06 + (1.12 * i) / N;
+      const wave =
+        0.55 * Math.sin(x * f1 + p1) +
+        0.3 * Math.sin(x * f2 + p2) +
+        0.15 * Math.sin(x * f3 + p3);
+      const jitter = (rand() - 0.5) * 0.12;
+      const y = cfg.baseY - cfg.amp * (wave + jitter);
+      points.push({ x, y: Math.min(cfg.baseY + cfg.amp * 0.35, Math.max(cfg.baseY - cfg.amp * 1.25, y)) });
+    }
+    return { points, color: cfg.color, parallax: cfg.parallax };
+  });
+
+  const stars = Array.from({ length: 90 }, () => ({
+    x: rand(),
+    y: rand() * 0.52,
+    size: 8 + rand() * 6,
+    glyph: STAR_GLYPHS[Math.floor(rand() * STAR_GLYPHS.length)] ?? "{",
+    phase: rand() * TAU,
+    speed: 0.4 + rand() * 0.8,
+    alpha: 0.2 + rand() * 0.5,
+    warm: rand() < 0.3,
+  }));
+
+  const notes = Array.from({ length: 7 }, () => ({
+    x: 0.06 + rand() * 0.88,
+    y: 0.34 + rand() * 0.22,
+    size: 15 + rand() * 8,
+    glyph: rand() < 0.5 ? "♪" : "♫",
+    phase: rand(),
+    speed: 0.7 + rand() * 0.6,
+    sway: 0.004 + rand() * 0.008,
+  }));
+
+  const sun = { x: 0.7, y: 0.44, r: 0.085 };
+  const waterY = 0.9;
+
+  const shimmers = Array.from({ length: 14 }, () => ({
+    x: sun.x + (rand() - 0.5) * 0.12,
+    y: waterY + 0.012 + rand() * (0.98 - waterY - 0.024),
+    w: 0.015 + rand() * 0.05,
+    phase: rand() * TAU,
+  }));
+
+  // The laptop sits on the third ridge, right of the sun; interpolate its ground line.
+  const ridge = ridges[2] ?? ridges[ridges.length - 1];
+  const lx = 0.85;
+  let laptopY = 0.66;
+  if (ridge) {
+    laptopY = ridge.points[0]?.y ?? laptopY;
+    for (let i = 0; i < ridge.points.length - 1; i++) {
+      const a = ridge.points[i];
+      const b = ridge.points[i + 1];
+      if (!a || !b) continue;
+      if (lx >= a.x && lx <= b.x) {
+        laptopY = a.y + ((b.y - a.y) * (lx - a.x)) / (b.x - a.x);
+        break;
+      }
+    }
+  }
+
+  return {
+    ridges,
+    stars,
+    notes,
+    shimmers,
+    sun,
+    laptop: { x: lx, y: laptopY, parallax: ridge?.parallax ?? 0.75 },
+    staffY: 0.14,
+    staffGap: 0.026,
+    waterY,
+  };
+}
+
+const LABELS: Record<Locale, string> = {
+  fr: "Paysage de crépuscule animé généré par un algorithme, avec des crêtes de montagnes en couches, un grand soleil couchant, des portées musicales dans le ciel, des étoiles en forme de signes de code et un reflet sur l'eau. Haïku : « Un monde à bâtir, fusion avec la nature, un homme apaisé. »",
+  en: "Animated dusk landscape generated by an algorithm, with layered mountain ridges, a large setting sun, music staff lines across the sky, stars shaped like code punctuation and a shimmering reflection on the water. Haiku: “A world to build, fusion with nature, a man at peace.”",
+};
+
+function drawScene(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  scene: Scene,
+  t: number,
+  px: number,
+  py: number,
+): void {
+  const TAU = Math.PI * 2;
+  ctx.clearRect(0, 0, w, h);
+
+  // Sky: dusk indigo to warm amber at the horizon.
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#151129");
+  sky.addColorStop(0.35, "#241c40");
+  sky.addColorStop(0.55, "#4c3355");
+  sky.addColorStop(0.7, "#96524a");
+  sky.addColorStop(0.85, "#d98a4e");
+  sky.addColorStop(1, "#e8965a");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  // Sun: large, calm, with a soft pulsing glow.
+  const sunX = scene.sun.x * w + px * 0.05;
+  const sunY = scene.sun.y * h + py * 0.05;
+  const sunR = scene.sun.r * h;
+  const pulse = 0.85 + 0.15 * Math.sin((t * TAU) / 9);
+  const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 5);
+  glow.addColorStop(0, `rgba(246, 193, 119, ${0.32 * pulse})`);
+  glow.addColorStop(0.4, `rgba(232, 150, 90, ${0.12 * pulse})`);
+  glow.addColorStop(1, "rgba(232, 150, 90, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(sunX - sunR * 5, sunY - sunR * 5, sunR * 10, sunR * 10);
+  const disc = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR);
+  disc.addColorStop(0, "#f6c177");
+  disc.addColorStop(1, "#ed9a5f");
+  ctx.fillStyle = disc;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, sunR, 0, TAU);
+  ctx.fill();
+
+  // Stars as code punctuation, gently twinkling.
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const s of scene.stars) {
+    const alpha = s.alpha * (0.7 + 0.3 * Math.sin(t * s.speed + s.phase));
+    ctx.fillStyle = s.warm ? `rgba(246, 193, 119, ${alpha})` : `rgba(207, 196, 236, ${alpha})`;
+    ctx.font = `${s.size}px "JetBrains Mono", ui-monospace, monospace`;
+    const x = s.x * w + px * 0.08 + Math.sin(t * 0.05 + s.phase) * 2;
+    const y = s.y * h + py * 0.08;
+    ctx.fillText(s.glyph, x, y);
+  }
+
+  // Five music staff lines across the sky, fading at the edges.
+  const staffGrad = ctx.createLinearGradient(0, 0, w, 0);
+  staffGrad.addColorStop(0, "rgba(246, 193, 119, 0)");
+  staffGrad.addColorStop(0.5, "rgba(246, 193, 119, 0.16)");
+  staffGrad.addColorStop(1, "rgba(246, 193, 119, 0)");
+  ctx.strokeStyle = staffGrad;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    const y = (scene.staffY + i * scene.staffGap) * h + py * 0.04;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Notes drifting slowly upward like stars.
+  for (const n of scene.notes) {
+    const p = ((t / 26) * n.speed + n.phase) % 1;
+    const alpha = Math.sin(p * Math.PI) * 0.55;
+    if (alpha <= 0.01) continue;
+    ctx.fillStyle = `rgba(246, 193, 119, ${alpha})`;
+    ctx.font = `${n.size}px Georgia, "Times New Roman", serif`;
+    const x = n.x * w + Math.sin(t * 0.4 + n.phase * 6) * n.sway * w + px * 0.12;
+    const y = (n.y - p * 0.22) * h + py * 0.1;
+    ctx.fillText(n.glyph, x, y);
+  }
+
+  // Layered mountain ridges, smoothed curves, slow parallax drift.
+  for (const ridge of scene.ridges) {
+    const drift = Math.sin(t * 0.03 + ridge.parallax * 10) * 3 * ridge.parallax;
+    const xs = ridge.points.map((p) => p.x * w + px * ridge.parallax + drift);
+    const ys = ridge.points.map((p) => p.y * h + py * ridge.parallax * 0.5);
+    ctx.fillStyle = ridge.color;
+    ctx.beginPath();
+    const firstX = xs[0] ?? 0;
+    const firstY = ys[0] ?? 0;
+    ctx.moveTo(firstX, firstY);
+    for (let i = 1; i < xs.length - 1; i++) {
+      const x0 = xs[i] ?? firstX;
+      const y0 = ys[i] ?? firstY;
+      const x1 = xs[i + 1] ?? x0;
+      const y1 = ys[i + 1] ?? y0;
+      ctx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
+    }
+    ctx.lineTo(xs[xs.length - 1] ?? firstX, ys[ys.length - 1] ?? firstY);
+    ctx.lineTo(w + 60, h);
+    ctx.lineTo(-60, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Foreground water band with the sun's shimmering reflection.
+  const water = ctx.createLinearGradient(0, scene.waterY * h, 0, h);
+  water.addColorStop(0, "#171230");
+  water.addColorStop(1, "#0c0a1a");
+  ctx.fillStyle = water;
+  ctx.fillRect(0, scene.waterY * h, w, h - scene.waterY * h + 2);
+
+  const reflX = scene.sun.x * w + px * 0.05;
+  // Soft elliptical glow on the water, brightest at the horizon.
+  ctx.save();
+  ctx.translate(reflX, scene.waterY * h);
+  ctx.scale(1, 2.4);
+  const refl = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.085);
+  refl.addColorStop(0, "rgba(246, 193, 119, 0.30)");
+  refl.addColorStop(0.5, "rgba(232, 150, 90, 0.10)");
+  refl.addColorStop(1, "rgba(232, 150, 90, 0)");
+  ctx.fillStyle = refl;
+  ctx.fillRect(-w * 0.085, 0, w * 0.17, (h - scene.waterY * h) / 2.4 + 4);
+  ctx.restore();
+
+  for (const s of scene.shimmers) {
+    const fade = Math.max(0, 1 - Math.abs(s.x - scene.sun.x) / 0.055);
+    if (fade <= 0) continue;
+    const alpha = (0.06 + 0.1 * (0.5 + 0.5 * Math.sin(t * 1.1 + s.phase))) * fade;
+    ctx.fillStyle = `rgba(246, 193, 119, ${alpha})`;
+    const x = s.x * w + px * 0.05 - (s.w * w) / 2 + Math.sin(t * 0.7 + s.phase) * 4;
+    ctx.fillRect(x, s.y * h, s.w * w, 1.4);
+  }
+
+  // The tiny lit laptop on the ridge: the home server, with its blinking LED.
+  const laptopParallax = scene.laptop.parallax;
+  const u = Math.max(8, h * 0.015);
+  const lx = scene.laptop.x * w + px * laptopParallax + Math.sin(t * 0.03 + laptopParallax * 10) * 3 * laptopParallax;
+  const ly = scene.laptop.y * h + py * laptopParallax * 0.5;
+  const screenGlow = ctx.createRadialGradient(lx, ly - u, 0, lx, ly - u, u * 3);
+  screenGlow.addColorStop(0, "rgba(246, 193, 119, 0.10)");
+  screenGlow.addColorStop(1, "rgba(246, 193, 119, 0)");
+  ctx.fillStyle = screenGlow;
+  ctx.fillRect(lx - u * 3, ly - u * 4, u * 6, u * 6);
+  // Contact shadow so the laptop sits on the ridge instead of floating.
+  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(lx, ly + u * 0.02, u * 1.35, u * 0.16, 0, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = "#0a0818";
+  ctx.fillRect(lx - u * 0.9, ly - u * 1.5, u * 1.8, u * 1.15);
+  const screen = ctx.createLinearGradient(0, ly - u * 1.36, 0, ly - u * 0.48);
+  screen.addColorStop(0, "rgba(246, 193, 119, 0.85)");
+  screen.addColorStop(1, "rgba(232, 150, 90, 0.4)");
+  ctx.fillStyle = screen;
+  ctx.fillRect(lx - u * 0.72, ly - u * 1.36, u * 1.44, u * 0.88);
+  ctx.fillStyle = "#0a0818";
+  ctx.fillRect(lx - u * 1.1, ly - u * 0.35, u * 2.2, u * 0.28);
+  const blink = Math.pow(0.5 + 0.5 * Math.sin((t * TAU) / 2.6), 3);
+  ctx.fillStyle = `rgba(126, 224, 163, ${0.15 + 0.85 * blink})`;
+  ctx.beginPath();
+  ctx.arc(lx + u * 0.95, ly - u * 0.21, Math.max(1.2, u * 0.09), 0, TAU);
+  ctx.fill();
+}
+
+export default function HeroCanvas({ locale }: { locale: Locale }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch {
+      ctx = null;
+    }
+    // jsdom and very old browsers: no 2D context, the canvas stays empty.
+    if (!ctx) return;
+
+    const scene = createScene();
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    let cssW = 1;
+    let cssH = 1;
+    let raf = 0;
+    let running = false;
+    let inView = true;
+    let px = 0;
+    let py = 0;
+    let tx = 0;
+    let ty = 0;
+    const start = performance.now();
+
+    const drawFrame = (t: number) => drawScene(ctx as CanvasRenderingContext2D, cssW, cssH, scene, t, px, py);
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      cssW = Math.max(1, rect.width);
+      cssH = Math.max(1, rect.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      (ctx as CanvasRenderingContext2D).setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reduced || !running) drawFrame(reduced ? 1.5 : (performance.now() - start) / 1000);
+    };
+
+    const loop = (now: number) => {
+      if (!running) return;
+      px += (tx - px) * 0.04;
+      py += (ty - py) * 0.04;
+      drawFrame((now - start) / 1000);
+      raf = requestAnimationFrame(loop);
+    };
+
+    const sync = () => {
+      const shouldRun = !reduced && inView && !document.hidden;
+      if (shouldRun && !running) {
+        running = true;
+        raf = requestAnimationFrame(loop);
+      } else if (!shouldRun && running) {
+        running = false;
+        cancelAnimationFrame(raf);
+        drawFrame((performance.now() - start) / 1000);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (reduced || e.pointerType === "touch") return;
+      const rect = canvas.getBoundingClientRect();
+      tx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 18;
+      ty = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 10;
+    };
+    const onPointerLeave = () => {
+      tx = 0;
+      ty = 0;
+    };
+
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    ro?.observe(canvas);
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver((entries) => {
+            inView = entries[0]?.isIntersecting ?? true;
+            sync();
+          })
+        : null;
+    io?.observe(canvas);
+
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", sync);
+    const host = canvas.parentElement;
+    host?.addEventListener("pointermove", onPointerMove);
+    host?.addEventListener("pointerleave", onPointerLeave);
+
+    resize();
+    sync();
+
+    return () => {
+      running = false;
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      io?.disconnect();
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", sync);
+      host?.removeEventListener("pointermove", onPointerMove);
+      host?.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [locale]);
+
+  return <canvas ref={canvasRef} className="hero-canvas" role="img" aria-label={LABELS[locale]} />;
+}

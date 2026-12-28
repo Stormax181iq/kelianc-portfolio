@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useContent } from "../i18n/ContentContext";
 
-export default function Footer({ onOpenTerminal }: { onOpenTerminal?: () => void }) {
+export default function Footer() {
   const { t, settings } = useContent();
   const footer = t<Record<string, string>>("footer");
   const year = new Date().getFullYear();
@@ -21,14 +21,6 @@ export default function Footer({ onOpenTerminal }: { onOpenTerminal?: () => void
             </>
           )}
         </div>
-        {footer.terminalHint && (
-          <p className="muted terminal-hint">
-            {footer.terminalHintPrefix}{" "}
-            <button type="button" onClick={onOpenTerminal}>
-              <FontAwesomeIcon icon="terminal" /> {footer.terminalHint}
-            </button>
-          </p>
-        )}
       </div>
     </footer>
   );

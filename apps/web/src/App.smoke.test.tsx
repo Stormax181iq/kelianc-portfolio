@@ -33,44 +33,48 @@ const content = {
     ctaProjects: "Projects",
     ctaContact: "Contact",
   },
-  "home.heroImage": { src: "https://example.com/hero.jpg", alt: "Hero", caption: "Caption" },
+  "home.heroCaption": "A world to build (haiku caption)",
+  "home.quiJeSuis": { title: "Who I am", text: "Text", linkLabel: "About page" },
   "home.sections": {
     featuredKicker: "Selected work", featuredTitle: "Featured", viewAllProjects: "All projects",
-    skillsKicker: "Toolbox", skillsTitle: "Skills", skillsSubtitle: "Sub",
+    skillsKicker: "Capabilities", skillsTitle: "What I can do", skillsSubtitle: "Sub",
     githubKicker: "Open source", githubTitle: "GitHub", githubSubtitle: "Sub",
-    ribbonTitle: "Places", cvDownload: "Download CV", cvUnavailable: "CV soon",
+    ribbonTitle: "Places", ribbonSubtitle: "Sub", cvDownload: "Download CV", cvUnavailable: "CV soon",
   },
-  "home.logos": ["PEL", "Decathlon"],
-  skills: [{ name: "TypeScript", level: "solid", levelLabel: "Solid" }],
+  "home.logos": [
+    { name: "PEL", url: "https://pelhq.eu", logo: "/logos/pel.png" },
+    { name: "Decathlon", url: "https://www.decathlon.fr", logo: "/logos/decathlon.png" },
+  ],
+  capabilities: [{ title: "Building complete applications", detail: "Detail" }],
   "projects.page": {
     kicker: "Projects", title: "Projects", subtitle: "Sub", filterLabel: "Filter",
     filterAll: "All", filterAcademic: "Academic", filterPersonal: "Personal", filterProfessional: "Professional",
     empty: "None", readMore: "Read more", notFound: "Not found", backToProjects: "Back",
-    viewRepo: "Repository", viewDemo: "Demo", techLabel: "Stack",
-    contextTitle: "Context", methodsTitle: "Methods", resultsTitle: "Results",
-    skillsTitle: "Skills", contributionTitle: "Contribution", traceTitle: "Proof",
+    viewRepo: "Repository", viewDemo: "Demo", techLabel: "Technologies",
+    contextTitle: "Context", methodsTitle: "What I did", resultsTitle: "Results",
+    contributionTitle: "Contribution", reuseTitle: "What I will reuse", traceTitle: "References",
   },
   "about.page": {
-    kicker: "About", title: "About", lead: "Lead", paragraphs: ["P1"], pullQuote: "Quote",
-    image: { src: "https://example.com/about.jpg", alt: "About", caption: "Cap" },
+    kicker: "About", title: "About", lead: "Lead", paragraphs: ["P1"],
     visionTitle: "Vision", vision: ["V1"], languagesTitle: "Languages",
-    languages: [{ name: "English", level: "C1" }], timelineTitle: "Parcours", downloadCv: "CV",
+    languages: [{ name: "English", level: "C1" }], timelineTitle: "Parcours",
   },
   "beyond.page": {
     kicker: "Beyond", title: "Beyond code", intro: "Intro",
-    sections: [{ id: "singing", kicker: "K", title: "Singing", text: "Text", media: "https://example.com/s.jpg", mediaAlt: "Mic", caption: "Cap" }],
+    sections: [
+      { id: "singing", kicker: "K", title: "Singing", text: "Text", media: "https://example.com/s.jpg", mediaAlt: "Mic", caption: "Cap", link: null },
+      { id: "pel", kicker: "K2", title: "PEL", text: "Text2", media: null, link: { label: "PEL website", url: "https://pelhq.eu" } },
+    ],
   },
   "contact.page": {
-    kicker: "Contact", title: "Contact", intro: "Intro", nameLabel: "Name", emailLabel: "Email",
-    messageLabel: "Message", submit: "Send", sending: "Sending", success: "Sent", error: "Error",
-    note: "Note", githubLabel: "GitHub", linkedinLabel: "LinkedIn",
+    kicker: "Contact", title: "Contact me", intro: "Intro",
+    revealLabel: "Show my email address", copyLabel: "Copy address", copiedLabel: "Copied",
+    githubLabel: "GitHub", linkedinLabel: "LinkedIn",
   },
-  "learning.page": { kicker: "S4", title: "Learning", intro: "Intro", s4Note: "Note", backHome: "Home" },
+  "learning.page": { kicker: "S4", title: "Learning", intro: "Intro", backHome: "Home" },
   footer: {
     rights: "Rights {year}", githubLabel: "GitHub", linkedinLabel: "LinkedIn",
-    terminalHintPrefix: "Psst:", terminalHint: "try the terminal",
   },
-  terminal: { welcome: "Welcome", help: "Help", whoami: "Me", contact: "Contact", unknownCommand: "Unknown {cmd}", cleared: "Cleared" },
   errors: { notFoundTitle: "Not found", notFoundText: "This page does not exist.", backHome: "Back home" },
   "timeline.labels": { education: "Education", experience: "Experience", certification: "Certifications", present: "Present" },
 };
@@ -82,7 +86,10 @@ const projects = {
   ],
 };
 
-const projectDetail = { locale: "en", project: { ...projects.projects[0], context: "C", methods: "M", results: "R", skills: ["React"], contribution: null, trace: null } };
+const projectDetail = {
+  locale: "en",
+  project: { ...projects.projects[0], context: "C", methods: "M", results: "R", skills: [], contribution: null, reuse: null, trace: null },
+};
 
 const originalFetch = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL | Request) => {
@@ -115,6 +122,11 @@ describe("App smoke (all routes render without crashing)", () => {
 
   it("renders home at /fr", async () => {
     await renderAt("/fr");
+  });
+
+  it("renders the hero artwork as an accessible image", async () => {
+    await renderAt("/en");
+    expect(await screen.findByRole("img", { name: /A world to build/i })).toBeInTheDocument();
   });
 
   it.each([

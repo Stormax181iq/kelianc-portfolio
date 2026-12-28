@@ -10,7 +10,7 @@ import type {
 
 interface ProjectBody {
   title: string; summary: string; context: string; methods: string; results: string;
-  skills: string[]; contribution: string | null;
+  skills: string[]; contribution: string | null; reuse: string | null;
   trace: { mediaPath: string | null; caption: { en: string; fr: string } } | null;
 }
 
@@ -39,6 +39,7 @@ const rowToProject = (r: QueryResultRow): ProjectDetail => {
     results: { en: en.results, fr: fr.results },
     skills: en.skills.map((s, i) => ({ en: s, fr: fr.skills[i] ?? s })),
     contribution: en.contribution ? { en: en.contribution, fr: fr.contribution ?? en.contribution } : null,
+    reuse: en.reuse ? { en: en.reuse, fr: fr.reuse ?? en.reuse } : null,
     trace: en.trace
       ? { mediaPath: en.trace.mediaPath, caption: { en: en.trace.caption.en, fr: fr.trace?.caption.fr ?? en.trace.caption.en } }
       : null,
@@ -71,12 +72,14 @@ const projectBody = (p: ProjectDetail): { en: ProjectBody; fr: ProjectBody } => 
     title: p.title.en, summary: p.summary.en, context: p.context.en, methods: p.methods.en,
     results: p.results.en, skills: p.skills.map((s) => s.en),
     contribution: p.contribution?.en ?? null,
+    reuse: p.reuse?.en ?? null,
     trace: p.trace ? { mediaPath: p.trace.mediaPath, caption: { en: p.trace.caption.en, fr: p.trace.caption.fr } } : null,
   },
   fr: {
     title: p.title.fr, summary: p.summary.fr, context: p.context.fr, methods: p.methods.fr,
     results: p.results.fr, skills: p.skills.map((s) => s.fr),
     contribution: p.contribution?.fr ?? null,
+    reuse: p.reuse?.fr ?? null,
     trace: p.trace ? { mediaPath: p.trace.mediaPath, caption: { en: p.trace.caption.en, fr: p.trace.caption.fr } } : null,
   },
 });
@@ -133,7 +136,11 @@ function makeProjects(pool: Pool): ProjectRepository {
 function makeTimeline(pool: Pool): TimelineRepository {
   return {
     async list() {
-      const res = await pool.query('SELECT * FROM timeline_events ORDER BY "order" ASC, start_date DESC');
+      // Ongoing events (null end date) first, then by end date descending,
+      // ties broken by start date descending, then manual order.
+      const res = await pool.query(
+        'SELECT * FROM timeline_events ORDER BY end_date DESC NULLS FIRST, start_date DESC, "order" ASC',
+      );
       return res.rows.map(rowToTimeline);
     },
     async upsert(e) {

@@ -2,7 +2,7 @@
   "name": "kelianc-portfolio",
   "version": "0.1.0",
   "private": true,
-  "description": "Personal portfolio of K\u00e9lian Chalier \u2014 PERN stack in TypeScript (PostgreSQL, Express, React, Node), Vite frontends, separate admin app.",
+  "description": "Personal portfolio of Kélian Chalier — PERN stack in TypeScript (PostgreSQL, Express, React, Node), Vite frontends, separate admin app.",
   "type": "module",
   "workspaces": [
     "apps/api",
@@ -11,7 +11,7 @@
     "packages/shared"
   ],
   "scripts": {
-    "dev": "npm run dev --workspaces --if-present",
+    "dev": "concurrently --names api,web,admin --prefix-colors blue,green,magenta \"npm run dev -w @kelianc/api\" \"npm run dev -w @kelianc/web\" \"npm run dev -w @kelianc/admin\"",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "concurrently": "^10.1.0",
     "eslint": "^9.17.0",
     "typescript": "~5.6.3",
     "typescript-eslint": "^8.18.1",

@@ -5,15 +5,17 @@ import { useContent } from "../i18n/ContentContext";
 import { api, type ProjectSummaryDto } from "../api/client";
 import type { GithubRepo } from "@kelianc/shared";
 import ProjectCard from "../components/ProjectCard";
-import SkillList from "../components/SkillList";
-import LogoRibbon from "../components/LogoRibbon";
+import CapabilityList from "../components/CapabilityList";
+import LogoCarousel from "../components/LogoCarousel";
 import CvButton from "../components/CvButton";
+import HeroCanvas from "../components/HeroCanvas";
 
 export default function Home() {
   const { locale, t } = useContent();
   const hero = t<Record<string, string>>("home.hero");
   const sections = t<Record<string, string>>("home.sections");
-  const heroImage = t<{ src: string; alt: string; caption: string }>("home.heroImage");
+  const quiJeSuis = t<Record<string, string>>("home.quiJeSuis");
+  const heroCaption = t<unknown>("home.heroCaption");
   const [featured, setFeatured] = useState<ProjectSummaryDto[]>([]);
   const [rest, setRest] = useState<ProjectSummaryDto[]>([]);
   const [repos, setRepos] = useState<GithubRepo[]>([]);
@@ -24,7 +26,8 @@ export default function Home() {
         const sorted = [...r.projects].sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
         const feat = sorted.filter((p) => p.featured).slice(0, 1);
         setFeatured(feat);
-        setRest(sorted.filter((p) => !feat.includes(p)).slice(0, 5));
+        // Four projects on the home page, the full list lives on /projects.
+        setRest(sorted.filter((p) => !feat.includes(p)).slice(0, 3));
       })
       .catch(() => {});
     api.githubRepos()
@@ -34,31 +37,36 @@ export default function Home() {
 
   return (
     <div>
-      <section className="hero">
-        <div className="wrap hero-grid">
-          <div>
-            <p className="kicker">{hero.kicker}</p>
-            <h1>{hero.name}</h1>
-            <p className="role">{hero.role}</p>
-            <p className="pitch">{hero.pitch}</p>
-            <div className="hero-ctas">
-              <Link className="text-cta" to={`/${locale}/projects`}>
-                {hero.ctaProjects} <FontAwesomeIcon icon="arrow-right" />
-              </Link>
-              <Link className="text-cta secondary" to={`/${locale}/contact`}>
-                {hero.ctaContact}
-              </Link>
-              <CvButton />
-            </div>
+      <section className="hero hero--canvas">
+        <HeroCanvas locale={locale} />
+        <div className="hero-shade" aria-hidden="true" />
+        <div className="wrap hero-inner">
+          <p className="kicker">{hero.kicker}</p>
+          <h1>{hero.name}</h1>
+          <p className="role">{hero.role}</p>
+          <p className="pitch">{hero.pitch}</p>
+          <div className="hero-ctas">
+            <Link className="text-cta" to={`/${locale}/projects`}>
+              {hero.ctaProjects} <FontAwesomeIcon icon="arrow-right" />
+            </Link>
+            <Link className="text-cta secondary" to={`/${locale}/contact`}>
+              {hero.ctaContact}
+            </Link>
+            <CvButton />
           </div>
-          {heroImage?.src && (
-            <figure className="hero-photo">
-              <div className="photo">
-                <img src={heroImage.src} alt={heroImage.alt} loading="eager" />
-              </div>
-              <figcaption>{heroImage.caption}</figcaption>
-            </figure>
-          )}
+        </div>
+        {typeof heroCaption === "string" && <p className="haiku-caption">{heroCaption}</p>}
+      </section>
+
+      <section className="section">
+        <div className="wrap prose">
+          <h2>{quiJeSuis.title}</h2>
+          <p className="lead">{quiJeSuis.text}</p>
+          <p>
+            <Link className="text-cta" to={`/${locale}/about`}>
+              {quiJeSuis.linkLabel} <FontAwesomeIcon icon="arrow-right" />
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -84,11 +92,11 @@ export default function Home() {
 
       <section className="section">
         <div className="wrap">
-          <SkillList />
+          <CapabilityList />
         </div>
       </section>
 
-      <section className="section">
+      <section className="band" aria-label={sections.githubTitle}>
         <div className="wrap">
           <div className="section-head">
             <p className="kicker">{sections.githubKicker}</p>
@@ -115,7 +123,7 @@ export default function Home() {
         </div>
       </section>
 
-      <LogoRibbon />
+      <LogoCarousel />
     </div>
   );
 }
